@@ -27,5 +27,12 @@
     "@satdl/question-engine": "workspace:*",
     "@satdl/validation": "workspace:*",
     "@satdl/content": "workspace:*"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.3.0",
+      "react-dom": "19.3.0",
+      "react-test-renderer": "19.3.0"
+    }
   }
 }
