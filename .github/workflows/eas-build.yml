@@ -1,0 +1,19 @@
+name: EAS build (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      profile: { description: "development | preview | production", required: true, default: preview }
+      platform: { description: "ios | android | all", required: true, default: all }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: expo/expo-github-action@v8
+        with: { eas-version: latest, token: "${{ secrets.EXPO_TOKEN }}" }
+      - run: pnpm install --frozen-lockfile
+      - working-directory: apps/mobile
+        run: eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive --no-wait

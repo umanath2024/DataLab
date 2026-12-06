@@ -1,0 +1,62 @@
+name: CI
+on:
+  push: { branches: [main, development] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Type check (all packages, web, mobile)
+        run: pnpm typecheck
+      - name: Unit tests (engine, validation, OCR parser, content verification)
+        run: pnpm test
+      - name: Verify launch content and regenerate seed SQL
+        run: pnpm seed:sql && git diff --exit-code supabase/seed/seed_questions.sql
+      - name: Mobile tests (navigation, secure storage)
+        run: pnpm --filter @satdl/mobile test --ci
+      - name: Web production build
+        run: pnpm build:web
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+      - name: Mobile bundle (iOS + Android JS)
+        working-directory: apps/mobile
+        run: npx expo export --platform ios --platform android --output-dir dist
+        env:
+          EXPO_OFFLINE: "1"
+          EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+      - name: Secret scan
+        run: |
+          ! grep -rEn "service_role|sb_secret_|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6[A-Za-z0-9]+\",\"role\":\"service" \
+            --include=*.ts --include=*.tsx --include=*.json --include=*.js . --exclude-dir=node_modules --exclude-dir=.next \
+            | grep -v "NEVER" | grep -v "docs/"
+
+  e2e:
+    # Runs the critical acceptance test against a deployed environment.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: checks
+    runs-on: ubuntu-latest
+    env:
+      E2E_BASE_URL: ${{ vars.E2E_BASE_URL }}
+      E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+      E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+      E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+      E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c tests/e2e/playwright.config.ts
+        if: env.E2E_BASE_URL != ''

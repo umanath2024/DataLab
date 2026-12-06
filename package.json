@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "verify:content": "tsx supabase/seed/verify-questions.ts",
-    "seed:sql": "tsx supabase/seed/generate-seed-sql.ts"
+    "seed:sql": "tsx supabase/seed/generate-seed-sql.ts",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -26,7 +27,8 @@
     "@satdl/types": "workspace:*",
     "@satdl/question-engine": "workspace:*",
     "@satdl/validation": "workspace:*",
-    "@satdl/content": "workspace:*"
+    "@satdl/content": "workspace:*",
+    "@playwright/test": "^1.65.2"
   },
   "pnpm": {
     "overrides": {
