@@ -133,7 +133,7 @@ export function QuestionPlayer({ question, onSubmit, forceMobile, initialResult 
                     <label key={o.label}
                       className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 text-[15px] transition
                         ${isCorrect ? "border-ok bg-ok-bg" : isWrongPick ? "border-bad bg-bad-bg" : isSel ? "border-primary bg-surface-alt" : "border-line hover:border-primary"}`}>
-                      <input type="radio" name="answer" value={o.label} checked={isSel} onChange={() => setSelected(o.label)} className="sr-only" />
+                      <input type="radio" name="answer" value={o.label} checked={isSel} onChange={() => setSelected(o.label)} className="sr-only" aria-label={`${o.label}. ${o.body}`} />
                       <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border text-sm font-bold ${isSel ? "border-primary bg-primary text-on-primary" : "border-line"}`}>{o.label}</span>
                       <span className="pt-0.5"><MathText text={o.body} /></span>
                     </label>
