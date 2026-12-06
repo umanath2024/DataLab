@@ -14,6 +14,6 @@ export function supabaseBrowser(): SupabaseClient {
 }
 
 export function browserApi(): Api {
-  if (!api) api = createApi(supabaseBrowser());
+  if (!api) api = createApi(supabaseBrowser(), "web");
   return api;
 }

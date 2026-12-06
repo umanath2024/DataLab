@@ -32,3 +32,6 @@ The **Validation** panel lists every problem (missing explanation for a wrong op
 
 ## Team & roles
 Grant/remove **Reviewer** or **Administrator** by email (the person must have signed up). You cannot remove your own admin role. All changes are audit-logged.
+
+## Usage & users (administrators)
+**Usage & users** shows sign-ups (total, today, last 7 days, selected period), how many accounts have tried at least one question, active students (answered ≥ 1 question today / 7 / 30 days), answers and accuracy, practice time, daily charts of sign-ups and activity, where answers come from (web, iPhone/iPad, Android), usage and accuracy by topic, the most-answered and hardest questions, and the 100 most recent sign-ups with a CSV download. Choose 7/30/90 days; test accounts (`@satdatalab.test`) are excluded unless you tick **Include test accounts**. Days are counted in your browser's time zone. The data comes from the admin-only `admin_usage_stats` database function. Answers submitted before platform tracking was added appear as "Before tracking".

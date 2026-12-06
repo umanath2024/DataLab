@@ -32,7 +32,7 @@ apps/mobile┘     (typed RPC calls)  ├── packages/question-engine(stats, 
 |---|---|
 | `/`, `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/callback` | Public + auth |
 | `/dashboard`, `/learn`, `/q/[slug]`, `/review`, `/settings` | Student app |
-| `/admin`, `/admin/questions`, `/admin/questions/new`, `/admin/questions/[id]`, `/admin/import`, `/admin/content`, `/admin/users` | Content Studio (staff) |
+| `/admin`, `/admin/questions`, `/admin/questions/new`, `/admin/questions/[id]`, `/admin/import`, `/admin/usage`, `/admin/content`, `/admin/users` | Content Studio (staff; usage, content and roles are admin-only) |
 
 ## Mobile screens (Expo Router)
 

@@ -1,4 +1,4 @@
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import Constants from "expo-constants";
 import { createClient } from "@supabase/supabase-js";
 import { createApi } from "@satdl/api-client";
@@ -14,7 +14,7 @@ export const supabase = createClient(url, anon, {
   auth: { storage: secureChunkedStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
 });
 
-export const api = createApi(supabase);
+export const api = createApi(supabase, Platform.OS === "ios" ? "ios" : "android");
 
 // Refresh tokens only while the app is in the foreground.
 AppState.addEventListener("change", (state) => {

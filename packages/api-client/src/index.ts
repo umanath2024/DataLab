@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   AnswerResult, AnswerSubmission, AppRole, DashboardData, QuestionDocument, QuestionStatus,
-  QuestionSummary, StudentQuestion, Topic,
+  QuestionSummary, StudentQuestion, Topic, UsageStats, ClientPlatform,
 } from "@satdl/types";
 
 /**
@@ -56,7 +56,7 @@ export interface QuestionHistory {
   reviews: { fromStatus: string; toStatus: string; comment: string | null; createdAt: string; reviewer: string | null }[];
 }
 
-export function createApi(sb: SupabaseClient) {
+export function createApi(sb: SupabaseClient, client?: ClientPlatform) {
   return {
     // ---------- student ----------
     listTopics: () => rpc<Topic[]>(sb, "list_topics"),
@@ -69,6 +69,7 @@ export function createApi(sb: SupabaseClient) {
         p_numeric_response: s.numericResponse ?? null,
         p_time_spent_ms: Math.max(0, Math.round(s.timeSpentMs)),
         p_interactions: s.interactions ?? {},
+        p_client: client ?? null,
       }),
     getReview: (questionId: string) =>
       rpc<{ result: AnswerResult; attempts: { isCorrect: boolean; createdAt: string; response: string | null }[] } | null>(
@@ -91,6 +92,8 @@ export function createApi(sb: SupabaseClient) {
       rpc<{ id: string; version: number }>(sb, "admin_restore_version", { p_id: id, p_version: version }),
     adminSetRole: (email: string, role: AppRole, grant: boolean) =>
       rpc<void>(sb, "admin_set_role", { p_email: email, p_role: role, p_grant: grant }),
+    adminUsageStats: (days = 30, includeTest = false, tz?: string) =>
+      rpc<UsageStats>(sb, "admin_usage_stats", { p_days: days, p_include_test: includeTest, p_tz: tz ?? "America/Chicago" }),
     adminLog: (action: string, entityId: string | null, details: Record<string, unknown>) =>
       rpc<void>(sb, "admin_log", { p_action: action, p_entity_id: entityId, p_details: details }),
   };

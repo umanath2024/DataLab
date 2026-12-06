@@ -9,7 +9,7 @@ export function AdminNav({ isAdmin }: { isAdmin: boolean }) {
     { href: "/admin/questions", label: "Questions" },
     { href: "/admin/questions/new", label: "New question", exact: true },
     { href: "/admin/import", label: "Import from image" },
-    ...(isAdmin ? [{ href: "/admin/content", label: "Launch content" }, { href: "/admin/users", label: "Team & roles" }] : []),
+    ...(isAdmin ? [{ href: "/admin/usage", label: "Usage & users" }, { href: "/admin/content", label: "Launch content" }, { href: "/admin/users", label: "Team & roles" }] : []),
   ];
   return (
     <nav className="flex gap-1 overflow-x-auto px-2 pb-3 lg:flex-col lg:pb-0" aria-label="Content Studio">

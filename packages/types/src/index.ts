@@ -214,3 +214,25 @@ export interface Topic {
   sortOrder: number;
   skills: { slug: string; name: string }[];
 }
+
+export interface UsageStats {
+  generatedAt: string;
+  days: number;
+  timezone: string;
+  includeTest: boolean;
+  totals: {
+    users: number; newUsersToday: number; newUsers7: number; newUsersPeriod: number;
+    activeToday: number; active7: number; active30: number; neverPracticed: number;
+    attemptsTotal: number; attemptsPeriod: number; accuracyPeriod: number | null;
+    avgSecondsPerAttempt: number | null; totalPracticeHours: number | null; bookmarks: number;
+    questionsPublished: number; signInsPeriod: number;
+  };
+  daily: { day: string; signups: number; activeUsers: number; attempts: number; correct: number }[];
+  byClient: Record<string, number>;
+  topics: { name: string; attempts: number; users: number; accuracy: number | null }[];
+  topQuestions: { id: string; title: string; status: string; attempts: number; users: number; accuracy: number | null; avgSeconds: number | null }[];
+  hardestQuestions: { id: string; title: string; attempts: number; accuracy: number | null }[];
+  recentUsers: { email: string; displayName: string | null; joinedAt: string; lastSignIn: string | null; lastActive: string | null; attempts: number; accuracy: number | null; roles: string[] }[];
+}
+
+export type ClientPlatform = "web" | "ios" | "android";
