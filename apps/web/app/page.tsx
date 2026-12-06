@@ -18,10 +18,10 @@ export default function Landing() {
       <main id="main" className="mx-auto max-w-6xl px-4 sm:px-6">
         <section className="grid items-center gap-10 py-10 lg:grid-cols-2 lg:py-20">
           <div>
-            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-primary">SAT Problem-Solving & Data Analysis</p>
+            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-primary">SAT Reading & Writing · Quantitative Evidence</p>
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">{TAGLINE.split(". ").map((t, i) => <span key={i} className="block">{t.replace(/\.$/, "")}.</span>)}</h1>
             <p className="mt-5 max-w-xl text-lg text-muted">
-              Don&apos;t just pick A, B, C or D. Sort the table, inspect the points, test a what-if, and see exactly how the evidence supports the answer.
+              Master the SAT questions that pair a passage with a table or graph. Sort the data, inspect every point, mark the evidence, and learn to spot the choice that is both accurate and relevant.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/signup" className="btn-primary px-6 text-base">Create a free account</Link>
@@ -33,7 +33,7 @@ export default function Landing() {
         </section>
 
         <section className="pb-16">
-          <h2 className="mb-4 text-xl font-bold">Nine skills. One way of thinking.</h2>
+          <h2 className="mb-4 text-xl font-bold">Nine evidence skills. One way of thinking.</h2>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {TOPICS.map((t, i) => (
               <li key={t.slug} className="card flex items-start gap-3 p-4">
@@ -54,8 +54,8 @@ export default function Landing() {
               <p className="mt-1 font-semibold">{s}</p>
               <p className="mt-1 text-sm text-muted">{[
                 "Read the passage and the question carefully.",
-                "Sort, filter, inspect and toggle the data.",
-                "Compare values and test hypotheses safely.",
+                "Sort, inspect and toggle the table or graph.",
+                "Check each choice: is it accurate? Does it fit the claim?",
                 "Commit to an answer — hints are optional.",
                 "See the evidence and why each choice is right or wrong.",
               ][i]}</p>
@@ -75,7 +75,7 @@ function HeroIllustration() {
   return (
     <div className="card relative overflow-hidden p-5 shadow-xl" aria-hidden>
       <div className="mb-3 flex items-center justify-between text-xs text-muted">
-        <span className="font-semibold text-ink">Leaf-spot trial results</span>
+        <span className="font-semibold text-ink">Germination before and after storage</span>
         <span className="chip">Sorted ▼ · 2 highlighted</span>
       </div>
       <svg viewBox="0 0 320 170" className="w-full">
@@ -87,11 +87,10 @@ function HeroIllustration() {
         <line x1="30" x2="310" y1="140" y2="140" stroke="var(--muted)" />
       </svg>
       <div className="mt-3 flex items-center gap-3 rounded-xl border border-sim bg-sim-bg px-3 py-2 text-xs text-sim">
-        <span className="font-semibold">What if prices rise 8%?</span>
-        <span className="h-1.5 flex-1 rounded bg-sim/30"><span className="block h-1.5 w-3/5 rounded bg-sim" /></span>
-        <span className="tabular">×1.08</span>
+        <span className="font-semibold">Accurate? ✓ Relevant to the claim? ✓</span>
+        
       </div>
-      <div className="mt-3 rounded-xl border-2 border-ok bg-ok-bg px-3 py-2 text-sm text-ok"><strong>✓ Correct.</strong> Crimson: 18 of 150 plants = 12% &lt; 15%.</div>
+      <div className="mt-3 rounded-xl border-2 border-ok bg-ok-bg px-3 py-2 text-sm text-ok"><strong>✓ Correct.</strong> Blue flax fell from 85% to 41%; prairie aster only from 92% to 88%.</div>
     </div>
   );
 }

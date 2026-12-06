@@ -4,7 +4,7 @@ _Project codename: **InQuDaA** (Interactive Quantities Data Analysis). Repositor
 
 **Understand Data. Explore Evidence. Master the SAT.**
 
-Interactive practice for SAT Problem-Solving & Data Analysis. Students don't just pick an answer: they sort tables, inspect chart points, toggle series, run what-if simulations, mark passage evidence, and then see exactly how the evidence supports the answer.
+Interactive practice for the SAT Reading & Writing questions that pair a short passage with a table or graph (Information and Ideas — Command of Evidence: Quantitative). Students don't just pick an answer: they sort tables, inspect chart points, toggle series and mark passage evidence, then see exactly why the right choice is both accurate to the data and relevant to the claim.
 
 | Surface | Stack | Location |
 |---|---|---|

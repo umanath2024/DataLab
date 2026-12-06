@@ -28,7 +28,17 @@ The **Validation** panel lists every problem (missing explanation for a wrong op
 `apps/web/lib/ocr.ts` defines the `OcrProvider` interface. To use a hosted service (Google Vision, AWS Textract, Azure), deploy a Supabase Edge Function that holds the provider key as a function secret, wrap it with `edgeFunctionProvider(...)`, and set `activeOcrProvider`. Never put OCR API keys in the web app.
 
 ## Launch content
-**Launch content** loads the 31 verified original questions through the normal workflow (≈2 s per question to respect the rate limit). Already-present slugs are skipped.
+The launch set is 31 original SAT Reading & Writing questions on quantitative evidence (Command of Evidence: Quantitative): a short passage with a claim or a blank, a table or graph, and four statement choices. The correct choice must be accurate to the data **and** do what the text requires; distractors are inaccurate, or accurate but irrelevant or incomplete. Each question's correct choice is re-derived from its own data by the content verifier before it can be loaded.
+
+- **Replace and publish** edits the original launch questions in place (same records, new versions) — use this after the content is revised. Earlier versions remain in each question's History.
+- **Load and publish / Load as drafts** creates only launch questions that don't exist yet.
+
+### Writing a quantitative-evidence question
+1. Passage (2–5 sentences): context, then a claim, hypothesis, or a sentence ending in a blank (\_\_\_\_\_\_).
+2. Data: one table or graph; invent realistic, internally consistent numbers.
+3. Prompt: e.g. "Which choice most effectively uses data from the table to complete the statement?" or "Which choice best describes data from the graph that support/weaken the claim?"
+4. Choices: one accurate *and* relevant; typically one or two accurate-but-irrelevant (or incomplete); one or two inaccurate.
+5. Explain why each wrong choice fails (inaccurate vs. irrelevant).
 
 ## Team & roles
 Grant/remove **Reviewer** or **Administrator** by email (the person must have signed up). You cannot remove your own admin role. All changes are audit-logged.

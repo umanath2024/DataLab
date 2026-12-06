@@ -3,19 +3,20 @@ import type { QuestionStatus, QuestionType, AppRole } from "@satdl/types";
 export const APP_NAME = "SAT DataLab";
 export const TAGLINE = "Understand Data. Explore Evidence. Master the SAT.";
 
-export const SAT_DOMAIN_PSDA = "Problem-Solving and Data Analysis";
+export const SAT_DOMAIN_PSDA = "Information and Ideas (Command of Evidence: Quantitative)";
+export const SAT_SECTION = "SAT Reading and Writing";
 
-/** Initial topics. New topics are added in the database; this list seeds it. */
+/** Initial topics (SAT Reading & Writing — quantitative evidence). The database is the source of truth. */
 export const TOPICS = [
-  { slug: "tables", name: "Tables and Data Interpretation", skills: [["read-tables", "Reading two-way and frequency tables"], ["combine-passage-table", "Combining passage and table evidence"]] },
-  { slug: "bar-charts", name: "Bar Charts", skills: [["compare-bars", "Comparing categories"], ["grouped-bars", "Reading grouped bars"]] },
-  { slug: "line-graphs", name: "Line Graphs", skills: [["rate-of-change", "Rate of change"], ["trend-reading", "Identifying trends"]] },
-  { slug: "scatterplots", name: "Scatterplots", skills: [["line-of-best-fit", "Line of best fit"], ["association", "Association and outliers"]] },
-  { slug: "ratios", name: "Ratios and Proportions", skills: [["ratios", "Ratios and rates"], ["unit-conversion", "Unit rates and conversion"]] },
-  { slug: "percentages", name: "Percentages and Quantitative Comparisons", skills: [["percent-change", "Percent change"], ["percent-of-total", "Percent of a total"]] },
-  { slug: "statistics", name: "Statistical Reasoning", skills: [["center-spread", "Mean, median and spread"], ["distributions", "Comparing distributions"]] },
-  { slug: "probability", name: "Sampling and Probability", skills: [["conditional-probability", "Conditional probability"], ["sampling", "Sampling and inference"]] },
-  { slug: "claims-evidence", name: "Statistical Claims and Evidence", skills: [["evaluate-claims", "Evaluating claims"], ["causation", "Correlation vs causation"]] },
+  { slug: "table-statements", name: "Tables: Completing a Statement", skills: [["table-locate", "Locating values in a table"], ["table-compare", "Comparing rows and columns"]] },
+  { slug: "table-claims", name: "Tables: Supporting a Claim", skills: [["claim-support", "Choosing data that support a claim"], ["claim-complete", "Addressing every part of a claim"]] },
+  { slug: "bar-graphs", name: "Bar Graphs", skills: [["bar-read", "Reading and combining bars"], ["bar-groups", "Comparing grouped bars"]] },
+  { slug: "line-graphs", name: "Line Graphs", skills: [["line-trend", "Describing trends over time"], ["line-compare", "Comparing and crossing lines"]] },
+  { slug: "scatterplots", name: "Scatterplots", skills: [["scatter-relationship", "Describing relationships"], ["scatter-exception", "Spotting exceptions"]] },
+  { slug: "percentages", name: "Percentages and Proportions", skills: [["percent-share", "Shares of a whole and majorities"], ["percent-change", "Percent change versus amount of change"]] },
+  { slug: "hypotheses", name: "Supporting and Weakening Hypotheses", skills: [["hypothesis-support", "Data that support a hypothesis"], ["hypothesis-weaken", "Data that weaken a hypothesis"]] },
+  { slug: "text-and-data", name: "Combining Text and Data", skills: [["text-condition", "Applying a definition from the text"], ["data-illustrates", "Data that illustrate a finding"]] },
+  { slug: "data-traps", name: "Avoiding Data Traps", skills: [["true-but-irrelevant", "True but irrelevant choices"], ["overgeneralization", "Overgeneralizing from data"]] },
 ] as const;
 
 export const STATUS_LABELS: Record<QuestionStatus, string> = {
