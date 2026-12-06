@@ -8,6 +8,15 @@ importers:
 
   .:
     devDependencies:
+      '@satdl/question-engine':
+        specifier: workspace:*
+        version: link:packages/question-engine
+      '@satdl/types':
+        specifier: workspace:*
+        version: link:packages/types
+      '@satdl/validation':
+        specifier: workspace:*
+        version: link:packages/validation
       '@types/node':
         specifier: ^22.10.0
         version: 22.20.7

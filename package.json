@@ -22,6 +22,9 @@
     "@types/node": "^22.10.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "@satdl/types": "workspace:*",
+    "@satdl/question-engine": "workspace:*",
+    "@satdl/validation": "workspace:*"
   }
 }

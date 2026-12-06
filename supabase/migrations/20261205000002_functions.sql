@@ -294,19 +294,19 @@ end $$;
 
 create or replace function public.get_question(p_slug text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare uid uuid := public._require_auth(); q record; doc jsonb; last record;
+declare uid uuid := public._require_auth(); q record; doc jsonb; l_correct boolean; l_at timestamptz;
 begin
   select id, access_tier into q from public.questions where slug = p_slug and status = 'published';
   if not found then raise exception 'Question not found' using errcode = 'P0002'; end if;
   if q.access_tier = 'premium' and not public.has_premium() then
     raise exception 'This question is premium content' using errcode = '42501'; end if;
   doc := public._question_doc(q.id, false);  -- no answer key, no explanations
-  select is_correct, created_at into last from public.student_attempts
+  select is_correct, created_at into l_correct, l_at from public.student_attempts
    where user_id = uid and question_id = q.id order by created_at desc limit 1;
   return doc || jsonb_build_object(
     'bookmarked', exists (select 1 from public.bookmarks where user_id = uid and question_id = q.id),
-    'lastAttempt', case when last.created_at is null then null
-                        else jsonb_build_object('isCorrect', last.is_correct, 'createdAt', last.created_at) end);
+    'lastAttempt', case when l_at is null then null
+                        else jsonb_build_object('isCorrect', l_correct, 'createdAt', l_at) end);
 end $$;
 
 create or replace function public.submit_answer(
@@ -417,10 +417,10 @@ end $$;
 
 create or replace function public.get_dashboard() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare uid uuid := public._require_auth(); rec jsonb; weakest record;
+declare uid uuid := public._require_auth(); rec jsonb; w_slug text; w_name text;
 begin
   -- recommendation: unattempted free/entitled question in the weakest topic (by accuracy, then fewest attempted)
-  select t.slug, t.name into weakest
+  select t.slug, t.name into w_slug, w_name
     from public.topics t
     join public.questions q on q.topic_id = t.id and q.status = 'published'
     left join public.student_progress sp on sp.question_id = q.id and sp.user_id = uid
@@ -428,14 +428,14 @@ begin
   having count(*) filter (where sp.user_id is null) > 0
    order by coalesce(avg(case when sp.last_is_correct then 1.0 when sp.user_id is not null then 0.0 end), 0.5), count(sp.user_id), t.sort_order
    limit 1;
-  if weakest.slug is not null then
+  if w_slug is not null then
     select jsonb_build_object('slug', q.slug, 'title', q.title,
              'reason', case when exists (select 1 from public.student_progress sp join public.questions q2 on q2.id = sp.question_id
-                                         join public.topics t2 on t2.id = q2.topic_id where sp.user_id = uid and t2.slug = weakest.slug)
-                            then 'Build accuracy in ' || weakest.name else 'Start exploring ' || weakest.name end)
+                                         join public.topics t2 on t2.id = q2.topic_id where sp.user_id = uid and t2.slug = w_slug)
+                            then 'Build accuracy in ' || w_name else 'Start exploring ' || w_name end)
       into rec
       from public.questions q join public.topics t on t.id = q.topic_id
-     where t.slug = weakest.slug and q.status = 'published'
+     where t.slug = w_slug and q.status = 'published'
        and (q.access_tier = 'free' or public.has_premium())
        and not exists (select 1 from public.student_progress sp where sp.user_id = uid and sp.question_id = q.id)
      order by q.difficulty, q.title limit 1;
