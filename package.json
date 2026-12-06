@@ -1,0 +1,27 @@
+{
+  "name": "sat-datalab",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SAT DataLab — interactive SAT data analysis practice (web + mobile)",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @satdl/web dev",
+    "dev:mobile": "pnpm --filter @satdl/mobile start",
+    "build:web": "pnpm --filter @satdl/web build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify:content": "tsx supabase/seed/verify-questions.ts",
+    "seed:sql": "tsx supabase/seed/generate-seed-sql.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
