@@ -321,7 +321,7 @@ export function QuestionEditor({ initial, roles, ocr }: {
               {!validation.success ? <p className="rounded-lg bg-hl px-3 py-2 text-sm text-hl-border">The question has validation issues; the preview may be incomplete.</p> : null}
               <div className={device === "mobile" ? "mx-auto w-[390px] max-w-full rounded-[2rem] border-8 border-brand-ink bg-bg p-3 shadow-2xl" : "card p-4"}>
                 <QuestionPlayer key={previewKey} question={{ ...doc, topicName: topic?.name }} forceMobile={device === "mobile"}
-                  onSubmit={async (a) => previewGrade(doc, a)} />
+                  onSubmit={async (a) => ({ ...previewGrade(doc, a), skillName: topic?.skills.find((s) => s.slug === doc.skillSlug)?.name ?? doc.skillSlug })} />
               </div>
             </div>
           ) : (
