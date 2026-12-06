@@ -193,7 +193,11 @@ export interface TopicStat {
 export interface DashboardData {
   displayName: string | null;
   totalPublished: number;
+  /** distinct published questions answered at least once */
+  attemptedQuestions: number;
+  /** distinct questions answered correctly at least once */
   completed: number;
+  totalTimeMs: number;
   attempts: number;
   correctAttempts: number;
   accuracy: number | null;

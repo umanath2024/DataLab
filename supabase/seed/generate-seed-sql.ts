@@ -12,8 +12,8 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { SEED_QUESTIONS } from "./questions";
-import { verifySeed } from "./verify";
+import { SEED_QUESTIONS, verifySeed } from "@satdl/content";
+
 
 const problems = verifySeed(SEED_QUESTIONS);
 if (problems.length) {
