@@ -199,8 +199,8 @@ function AlgorithmView({ a, onChanged }: { a: AlgorithmAdmin; onChanged: (next: 
           </select>
         </div>
         <div>
-          <label htmlFor="w-weight" className="mb-1 block text-xs font-medium">Weight (0–1)</label>
-          <input id="w-weight" type="number" step="0.05" min="0" max="1" className="input" value={w.weight} onChange={(e) => setW({ ...w, weight: e.target.value })} />
+          <label htmlFor="w-weight" className="mb-1 block text-xs font-medium">Weight (above 0, up to 1)</label>
+          <input id="w-weight" type="number" step="0.05" min="0.05" max="1" className="input" value={w.weight} onChange={(e) => setW({ ...w, weight: e.target.value })} />
         </div>
         <div>
           <label htmlFor="w-reason" className="mb-1 block text-xs font-medium">Reason</label>

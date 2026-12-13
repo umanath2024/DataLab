@@ -52,7 +52,7 @@ create or replace function public.admin_set_category_weight(p_category text, p_s
 language plpgsql volatile security definer set search_path = public as $$
 declare actor uuid := public._require_staff(); old numeric; cat_id uuid; sk_id uuid;
 begin
-  if p_weight is null or p_weight < 0 or p_weight > 1 then raise exception 'Weight must be 0–1'; end if;
+  if p_weight is null or p_weight <= 0 or p_weight > 1 then raise exception 'Weight must be above 0 and at most 1'; end if;
   if p_reason is null or length(trim(p_reason)) < 10 then raise exception 'Give a reason of at least 10 characters'; end if;
   select c.id into cat_id from public.assessment_categories c where c.slug = p_category;
   select s.id into sk_id from public.skills s where s.slug = p_skill;

@@ -89,6 +89,7 @@ describe("staff controls and analytics", () => {
     const audit = await q(`select details from public.audit_logs where action='category_weight.update'`);
     expect(Number(audit[0].details.from)).toBe(1);
     await expect(db.query(`select public.admin_set_category_weight('table-interpretation','claim-support',0.5,'no such mapping exists here')`)).rejects.toThrow(/No existing mapping/);
+    await expect(db.query(`select public.admin_set_category_weight('table-interpretation','table-locate',0,'zero would drop the skill entirely')`)).rejects.toThrow(/above 0/);
   });
 
   it("suppresses breakdowns with fewer than five students or attempts", async () => {
