@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   AnswerResult, AnswerSubmission, AppRole, DashboardData, QuestionDocument, QuestionStatus,
-  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, SkillProfile, Topic, UsageStats, ClientPlatform,
+  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, SkillProfile, DiagnosticState, DiagnosticNext, DiagnosticListItem, DiagnosticReport, Topic, UsageStats, ClientPlatform,
 } from "@satdl/types";
 
 /**
@@ -82,6 +82,14 @@ export function createApi(sb: SupabaseClient, client?: ClientPlatform) {
     getGamification: (tz?: string) => rpc<Gamification>(sb, "get_gamification", { p_tz: tz ?? localTz() }),
     getSkillProfile: () => rpc<SkillProfile>(sb, "get_skill_profile"),
     getReviewQueue: () => rpc<ReviewQueue>(sb, "get_review_queue"),
+    // Diagnostic "Discover your data skills" (phase 2)
+    listDiagnostics: () => rpc<DiagnosticListItem[]>(sb, "list_diagnostics"),
+    startDiagnostic: () => rpc<DiagnosticState>(sb, "start_diagnostic"),
+    restartDiagnostic: () => rpc<DiagnosticState>(sb, "restart_diagnostic"),
+    nextDiagnosticQuestion: (id: string) => rpc<DiagnosticNext | null>(sb, "next_diagnostic_question", { p_id: id }),
+    recordDiagnosticResponse: (id: string, questionId: string, attemptId: string) =>
+      rpc<DiagnosticState>(sb, "record_diagnostic_response", { p_id: id, p_question_id: questionId, p_attempt_id: attemptId }),
+    getDiagnosticReport: (id: string) => rpc<DiagnosticReport>(sb, "get_diagnostic_report", { p_id: id }),
     getDailyChallenge: () => rpc<DailyChallenge | null>(sb, "get_daily_challenge", { p_tz: localTz() }),
     toggleBookmark: (questionId: string) => rpc<boolean>(sb, "toggle_bookmark", { p_question_id: questionId }),
     myRoles: () => rpc<AppRole[]>(sb, "get_my_roles"),

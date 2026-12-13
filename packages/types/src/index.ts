@@ -291,3 +291,58 @@ export interface SkillProfile {
     skills: { slug: string; name: string; estimate: number; confidence: number; evidenceCount: number; label: ProficiencyLabel }[] | null;
   }[];
 }
+
+export type DiagnosticStatus = "in_progress" | "completed" | "abandoned";
+
+export interface DiagnosticState {
+  id: string;
+  status: DiagnosticStatus;
+  answered: number;
+  minQuestions: number;
+  maxQuestions: number;
+  coverage: { slug: string; name: string; responses: number; target: number }[];
+  startedAt?: string;
+  completedAt?: string | null;
+}
+
+export interface DiagnosticNext {
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  questionType: string;
+  skillName: string;
+  categorySlug: string;
+  position: number;
+  maxQuestions: number;
+}
+
+export interface DiagnosticListItem {
+  id: string;
+  status: DiagnosticStatus;
+  startedAt: string;
+  completedAt: string | null;
+  answered: number;
+}
+
+export interface DiagnosticReport {
+  algorithmVersion: string;
+  generatedAt: string;
+  categories: {
+    slug: string;
+    name: string;
+    sortOrder: number;
+    estimate: number;
+    confidence: number;
+    label: ProficiencyLabel;
+    evidenceCount: number;
+    diagnosticResponses: number;
+    insufficientEvidence: boolean;
+    /** "Strong" | "Developing" | "Needs practice" once established, otherwise "Preliminary". */
+    status: "Strong" | "Developing" | "Needs practice" | "Preliminary";
+  }[];
+  overall: { estimate: number | null; label: ProficiencyLabel };
+  strongest: DiagnosticReport["categories"];
+  needsImprovement: DiagnosticReport["categories"];
+  suggestedSequence: string[];
+  insufficientEvidence: string[];
+}
