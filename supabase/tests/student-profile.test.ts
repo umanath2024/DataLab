@@ -22,7 +22,7 @@ describe("expanded student profile", () => {
     await db.exec(`insert into auth.users values ('${U}'),('${U2}')`);
     await db.exec(`insert into public.topics(slug,name) values ('t','Topic T')`);
     for (const s of SKILLS) await db.exec(`insert into public.skills(topic_id,slug,name) select id,'${s}','${s}' from public.topics`);
-    for (const f of ["20261212000009_skill_proficiency", "20261212000010_diagnostic", "20261212000011_learning_plan", "20261212000012_student_profile"])
+    for (const f of ["20261212000009_skill_proficiency", "20261212000010_diagnostic", "20261212000011_learning_plan", "20261212000012_student_profile", "20261212000015_age_14_plus"])
       await db.exec(readFileSync(join(__dirname, `../migrations/${f}.sql`), "utf8"));
     await db.exec(`insert into public.questions(slug,title,topic_id,skill_id,difficulty) select 'tl-1','TL 1',t.id,s.id,1 from public.topics t, public.skills s where s.slug='table-locate'`);
   });
@@ -66,6 +66,11 @@ describe("expanded student profile", () => {
   it("rejects values outside the allowed lists and unknown sections", async () => {
     await as(U);
     await expect(save("personal", { ageRange: "45" })).rejects.toThrow();
+    // 14+ only: the under-13 and 13–15 ranges are gone
+    await expect(save("personal", { ageRange: "under_13" })).rejects.toThrow();
+    await expect(save("personal", { ageRange: "13_15" })).rejects.toThrow();
+    expect((await save("personal", { ageRange: "14_15" })).personal.ageRange).toBe("14_15");
+    await save("personal", { ageRange: "18_plus", country: "US" });
     await expect(save("goals", { goals: ["be_famous"] })).rejects.toThrow();
     await expect(save("learning", { preferences: ["telepathy"] })).rejects.toThrow();
     await expect(save("privacy", { guardianEmail: "not-an-email" })).rejects.toThrow();

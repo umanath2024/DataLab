@@ -10,14 +10,14 @@ interface SectionDef { id: string; title: string; intro: string; fields: FieldDe
 
 const SECTIONS: SectionDef[] = [
   { id: "personal", title: "Personal", intro: "Only what we need. Your age is kept as a range.", fields: [
-    { key: "ageRange", label: "Age range", kind: "select", options: [["", "Choose"], ["under_13", "Under 13"], ["13_15", "13–15"], ["16_17", "16–17"], ["18_plus", "18 or older"], ["prefer_not", "Prefer not to say"]], hint: "Students under 13 may need a parent or guardian's permission. We will confirm the rules for this before opening those accounts." },
+    { key: "ageRange", label: "Age range", kind: "select", options: [["", "Choose"], ["14_15", "14–15"], ["16_17", "16–17"], ["18_plus", "18 or older"], ["prefer_not", "Prefer not to say"]], hint: "SAT DataLab is for students aged 14 and over." },
     { key: "country", label: "Country", kind: "text" },
     { key: "stateRegion", label: "State or region", kind: "text" },
     { key: "timeZone", label: "Time zone", kind: "text", hint: "For example America/New_York. Used to time your daily challenge." },
     { key: "language", label: "Language", kind: "select", options: [["en", "English"], ["es", "Español"]] },
   ]},
   { id: "academic", title: "Academic", intro: "All optional.", fields: [
-    { key: "gradeLevel", label: "Grade", kind: "select", options: [["", "Choose"], ["6", "6"], ["7", "7"], ["8", "8"], ["9", "9"], ["10", "10"], ["11", "11"], ["12", "12"], ["college", "College"], ["not_in_school", "Not in school"], ["prefer_not", "Prefer not to say"]] },
+    { key: "gradeLevel", label: "Grade", kind: "select", options: [["", "Choose"], ["9", "9"], ["10", "10"], ["11", "11"], ["12", "12"], ["college", "College"], ["not_in_school", "Not in school"], ["prefer_not", "Prefer not to say"]] },
     { key: "schoolYear", label: "School year", kind: "text", hint: "For example 2026–27" },
     { key: "graduationYear", label: "Graduation year", kind: "number" },
     { key: "schoolName", label: "School name", kind: "text", hint: "Optional." },

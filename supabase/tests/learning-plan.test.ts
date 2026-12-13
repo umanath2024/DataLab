@@ -29,6 +29,7 @@ describe("learning plan, recommendations and strengths", () => {
     await db.exec(readFileSync(join(__dirname, "../migrations/20261212000009_skill_proficiency.sql"), "utf8"));
     await db.exec(readFileSync(join(__dirname, "../migrations/20261212000010_diagnostic.sql"), "utf8"));
     await db.exec(readFileSync(join(__dirname, "../migrations/20261212000011_learning_plan.sql"), "utf8"));
+    await db.exec(readFileSync(join(__dirname, "../migrations/20261212000016_recommendations_published_only.sql"), "utf8"));
     for (const s of SKILLS) for (const d of [1, 2, 3]) {
       await db.exec(`insert into public.questions(slug,title,topic_id,skill_id,difficulty)
         select '${s}-${d}','Q ${s} ${d}',t.id,sk.id,${d} from public.topics t, public.skills sk where sk.slug='${s}'`);
@@ -129,6 +130,17 @@ describe("learning plan, recommendations and strengths", () => {
     expect(theirs[0].n).toBe(0);
     await expect(db.exec(`insert into public.question_recommendations(user_id,question_id,category_slug,difficulty,reason,algorithm_version) values ('${U2}','${qid}','bar-charts',1,'challenge','wacc-1')`)).rejects.toThrow();
     await db.exec(`reset role`);
+  });
+
+  it("never recommends a question after it is archived", async () => {
+    await as(U);
+    const recs = (await q(`select public.get_recommendations() r`))[0].r;
+    const target = recs[0];
+    await db.exec(`update public.questions set status = 'archived' where slug = '${target.slug}'`);
+    const after = (await q(`select public.get_recommendations() r`))[0].r;
+    expect(after.map((r: any) => r.slug)).not.toContain(target.slug);
+    expect(after.length).toBeGreaterThan(0);
+    await db.exec(`update public.questions set status = 'published' where slug = '${target.slug}'`);
   });
 
   it("a new student gets a plan and recommendations without any evidence", async () => {
