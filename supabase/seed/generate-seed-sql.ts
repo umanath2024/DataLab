@@ -12,7 +12,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { ALL_QUESTIONS as SEED_QUESTIONS, verifySeed } from "@satdl/content";
+import { ALL_QUESTIONS as SEED_QUESTIONS, PREVIOUS_BANK, verifySeed } from "@satdl/content";
 
 
 const problems = verifySeed(SEED_QUESTIONS);
@@ -43,8 +43,18 @@ for (const { doc } of SEED_QUESTIONS) {
     `  end if;`,
   );
 }
+// Retire the previous bank: archive (never delete) so students' answers and progress stay intact.
+const retired = PREVIOUS_BANK.map((q) => q.doc.slug).filter((s) => !SEED_QUESTIONS.some((n) => n.doc.slug === s));
+parts.push(
+  "  with a as (",
+  "    update public.questions set status = 'archived', archived_at = now()",
+  `     where status = 'published' and slug = any(array[${retired.map((s) => `'${s}'`).join(", ")}])`,
+  "    returning id)",
+  "  insert into public.content_reviews(question_id, from_status, to_status, comment)",
+  "  select id, 'published', 'archived', 'Replaced by the v2 question bank' from a;",
+);
 parts.push("end $$;", "");
 
 const out = join(dirname(fileURLToPath(import.meta.url)), "seed_questions.sql");
 writeFileSync(out, parts.join("\n"));
-console.log(`Verified ${SEED_QUESTIONS.length} questions → ${out}`);
+console.log(`Verified ${SEED_QUESTIONS.length} questions, ${retired.length} to archive → ${out}`);
