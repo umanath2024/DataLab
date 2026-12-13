@@ -164,7 +164,8 @@ declare
   q record; cfg jsonb; ver text; repeat_w numeric; dw numeric; prior_seen boolean; wt numeric;
 begin
   select id, skill_id, difficulty into q from public.questions where id = new.question_id;
-  if q.id is null then return new; end if;
+  -- never block a student's answer: questions without a skill or difficulty simply add no evidence
+  if q.id is null or q.skill_id is null or q.difficulty is null then return new; end if;
   select version, config into ver, cfg from public.algorithm_versions where active limit 1;
   repeat_w := coalesce((cfg->>'repeat_weight')::numeric, 0.25);
   dw := coalesce((cfg->'diff_weights'->>q.difficulty::text)::numeric, 1);
@@ -192,6 +193,7 @@ begin
   for a in
     select sa.id, sa.user_id, sa.question_id, q.skill_id, q.difficulty
       from public.student_attempts sa join public.questions q on q.id = sa.question_id
+     where q.skill_id is not null and q.difficulty is not null
      order by sa.created_at, sa.id
   loop
     dw := coalesce((cfg->'diff_weights'->>a.difficulty::text)::numeric, 1);
