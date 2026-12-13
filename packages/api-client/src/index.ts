@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   AnswerResult, AnswerSubmission, AppRole, DashboardData, QuestionDocument, QuestionStatus,
-  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, SkillProfile, DiagnosticState, DiagnosticNext, DiagnosticListItem, DiagnosticReport, Topic, UsageStats, ClientPlatform,
+  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, SkillProfile, DiagnosticState, DiagnosticNext, DiagnosticListItem, DiagnosticReport, LearningPlan, Recommendation, Topic, UsageStats, ClientPlatform,
 } from "@satdl/types";
 
 /**
@@ -90,6 +90,10 @@ export function createApi(sb: SupabaseClient, client?: ClientPlatform) {
     recordDiagnosticResponse: (id: string, questionId: string, attemptId: string) =>
       rpc<DiagnosticState>(sb, "record_diagnostic_response", { p_id: id, p_question_id: questionId, p_attempt_id: attemptId }),
     getDiagnosticReport: (id: string) => rpc<DiagnosticReport>(sb, "get_diagnostic_report", { p_id: id }),
+    // Learning path and recommendations (phase 3)
+    getLearningPlan: () => rpc<LearningPlan>(sb, "get_learning_plan"),
+    getRecommendations: () => rpc<Recommendation[]>(sb, "get_recommendations"),
+    dismissRecommendation: (id: string) => rpc<boolean>(sb, "dismiss_recommendation", { p_id: id }),
     getDailyChallenge: () => rpc<DailyChallenge | null>(sb, "get_daily_challenge", { p_tz: localTz() }),
     toggleBookmark: (questionId: string) => rpc<boolean>(sb, "toggle_bookmark", { p_question_id: questionId }),
     myRoles: () => rpc<AppRole[]>(sb, "get_my_roles"),

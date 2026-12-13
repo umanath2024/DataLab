@@ -3,6 +3,7 @@ import Link from "next/link";
 import { browserApi } from "@/lib/supabase/client";
 import { useAsync } from "@/lib/useAsync";
 import { Loading, ErrorState } from "@/components/ui/States";
+import { LearningPathCard, RecommendedCard, StrengthsCard } from "@/components/gamify/PlanParts";
 import { BadgeShelf, ContinueLearning, DailyChallengeCard, ProgressCards, ReviewQueueCard, WeeklyGoal, SkillGrid, Welcome, WeekActivity } from "@/components/gamify/DashboardParts";
 
 export default function DashboardPage() {
@@ -10,12 +11,18 @@ export default function DashboardPage() {
     const api = browserApi();
     const d = await api.getDashboard();
     // Engagement data is optional: if the new functions are not deployed yet the dashboard still works.
-    const [g, c, rq] = await Promise.all([api.getGamification().catch(() => null), api.getDailyChallenge().catch(() => null), api.getReviewQueue().catch(() => null)]);
-    return { d, g, c, rq };
+    const [g, c, rq, plan, recs] = await Promise.all([
+      api.getGamification().catch(() => null),
+      api.getDailyChallenge().catch(() => null),
+      api.getReviewQueue().catch(() => null),
+      api.getLearningPlan().catch(() => null),
+      api.getRecommendations().catch(() => null),
+    ]);
+    return { d, g, c, rq, plan, recs };
   }, []);
   if (loading) return <Loading label="Loading your dashboard…" />;
   if (error || !data) return <ErrorState message={error ?? "Could not load dashboard."} onRetry={reload} />;
-  const { d, g, c, rq } = data;
+  const { d, g, c, rq, plan, recs } = data;
   const last = d.recent[0] ? { slug: d.recent[0].slug, title: d.recent[0].title } : null;
 
   return (
@@ -27,6 +34,15 @@ export default function DashboardPage() {
         <DailyChallengeCard c={c} />
       </div>
       {g ? <SkillGrid g={g} /> : null}
+      {plan ? (
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <LearningPathCard plan={plan} />
+          <div className="space-y-4">
+            {recs ? <RecommendedCard items={recs} /> : null}
+            <StrengthsCard plan={plan} />
+          </div>
+        </div>
+      ) : null}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           {g ? <WeekActivity g={g} /> : null}

@@ -346,3 +346,36 @@ export interface DiagnosticReport {
   suggestedSequence: string[];
   insufficientEvidence: string[];
 }
+
+export interface PlanQuestion {
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  questionType: string;
+  topicName: string;
+  skillName: string;
+  categorySlug: string;
+  reason: "next_in_path" | "strengthen" | "challenge";
+}
+
+export interface LearningPlan {
+  algorithmVersion: string;
+  path: {
+    slug: string;
+    name: string;
+    sortOrder: number;
+    estimate: number;
+    label: ProficiencyLabel;
+    evidenceCount: number;
+    status: "Strong" | "Developing" | "Needs practice" | "Preliminary";
+    nextQuestions: PlanQuestion[];
+  }[];
+  strengths: LearningPlan["path"];
+  opportunities: LearningPlan["path"];
+  challenge: PlanQuestion[];
+}
+
+export interface Recommendation extends PlanQuestion {
+  id: string;
+  createdAt: string;
+}
