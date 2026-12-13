@@ -6,9 +6,9 @@ import { browserApi } from "@/lib/supabase/client";
 
 type Kind = "text" | "number" | "date" | "select" | "bool" | "multi";
 interface FieldDef { key: string; label: string; kind: Kind; options?: [string, string][]; hint?: string }
-interface SectionDef { id: string; title: string; intro: string; fields: FieldDef[] }
+export interface SectionDef { id: string; title: string; intro: string; fields: FieldDef[] }
 
-const SECTIONS: SectionDef[] = [
+export const SECTIONS: SectionDef[] = [
   { id: "personal", title: "Personal", intro: "Only what we need. Your age is kept as a range.", fields: [
     { key: "ageRange", label: "Age range", kind: "select", options: [["", "Choose"], ["14_15", "14–15"], ["16_17", "16–17"], ["18_plus", "18 or older"], ["prefer_not", "Prefer not to say"]], hint: "SAT DataLab is for students aged 14 and over." },
     { key: "country", label: "Country", kind: "text" },
@@ -74,14 +74,15 @@ function valuesFrom(section: Record<string, unknown> | null, def: SectionDef): R
   return out;
 }
 
-export function ProfileForm({ initial, onSaved }: { initial: ProfileSections; onSaved: (s: ProfileSections) => void }) {
+export function ProfileForm({ initial, onSaved, active }: { initial: ProfileSections; onSaved: (s: ProfileSections) => void; active: string }) {
   const api = useMemo(() => browserApi(), []);
-  const [active, setActive] = useState(SECTIONS[0]!.id);
   const [values, setValues] = useState<Record<string, Record<string, unknown>>>(() =>
     Object.fromEntries(SECTIONS.map((d) => [d.id, valuesFrom((initial as unknown as Record<string, Record<string, unknown> | null>)[d.id] ?? null, d)])));
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const def = SECTIONS.find((s) => s.id === active)!;
+  const def = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0]!;
+  const [shownFor, setShownFor] = useState(active);
+  if (shownFor !== active) { setShownFor(active); setStatus(null); }
 
   function set(section: string, key: string, v: unknown) {
     setValues((all) => ({ ...all, [section]: { ...all[section], [key]: v } }));
@@ -102,28 +103,27 @@ export function ProfileForm({ initial, onSaved }: { initial: ProfileSections; on
     }
   }
 
+  const wide = (f: FieldDef) => f.kind === "multi" || f.kind === "bool" || Boolean(f.hint && f.hint.length > 60);
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="Profile sections" className="flex gap-2 overflow-x-auto pb-1">
-        {SECTIONS.map((s) => (
-          <button key={s.id} role="tab" aria-selected={s.id === active} onClick={() => { setActive(s.id); setStatus(null); }}
-            className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold ${s.id === active ? "bg-primary text-white" : "bg-surface-alt text-ink"}`}>
-            {s.title}
-          </button>
-        ))}
-      </div>
-      <form className="card space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-        <div>
-          <h3 className="font-bold">{def.title}</h3>
-          <p className="text-sm text-muted">{def.intro}</p>
+      <form className="card overflow-hidden" onSubmit={(e) => { e.preventDefault(); void save(); }} aria-labelledby={`sec-${def.id}`}>
+        <div className="border-b border-line px-5 py-4 sm:px-6">
+          <h2 id={`sec-${def.id}`} className="text-xl font-bold">{def.title}</h2>
+          <p className="mt-0.5 text-sm text-muted">{def.intro}</p>
         </div>
-        {def.fields.map((f) => <FieldInput key={f.key} sectionId={def.id} f={f} value={values[def.id]?.[f.key]} onChange={(v) => set(def.id, f.key, v)} />)}
-        <div className="flex items-center gap-3">
-          <button className="btn" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
-          {status ? <p role="status" className={`text-sm ${status.ok ? "text-ok" : "text-bad"}`}>{status.text}</p> : null}
+        <div className="grid gap-x-5 gap-y-4 px-5 py-5 sm:px-6 md:grid-cols-2">
+          {def.fields.map((f) => (
+            <div key={f.key} className={wide(f) ? "md:col-span-2" : ""}>
+              <FieldInput sectionId={def.id} f={f} value={values[def.id]?.[f.key]} onChange={(v) => set(def.id, f.key, v)} />
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-3 border-t border-line bg-surface-alt/60 px-5 py-3 sm:px-6">
+          <button className="btn-primary" disabled={busy}>{busy ? "Saving…" : `Save ${def.title.toLowerCase()}`}</button>
+          {status ? <p role="status" className={`text-sm font-medium ${status.ok ? "text-ok" : "text-bad"}`}>{status.text}</p> : null}
         </div>
       </form>
-      {active === "privacy" ? <AccountActions deletionRequested={initial.deletionRequested} /> : null}
+      {def.id === "privacy" ? <AccountActions deletionRequested={initial.deletionRequested} /> : null}
     </div>
   );
 }

@@ -12,7 +12,9 @@ const REASON_TEXT: Record<Recommendation["reason"], string> = {
 };
 
 export function LearningPathCard({ plan }: { plan: LearningPlan | null }) {
-  const categories = plan?.path ?? [];
+  const [showAll, setShowAll] = useState(false);
+  const all = plan?.path ?? [];
+  const categories = showAll ? all : all.slice(0, 4);
   return (
     <section className="card p-5" aria-labelledby="path-h">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
@@ -31,7 +33,7 @@ export function LearningPathCard({ plan }: { plan: LearningPlan | null }) {
               {c.nextQuestions.length ? (
                 <ul className="mt-2 space-y-1 text-sm">
                   {c.nextQuestions.map((q) => (
-                    <li key={q.slug}><Link href={`/q/${q.slug}`} className="text-primary underline">{q.title}</Link> <span className="text-xs text-muted">· {q.skillName}</span></li>
+                    <li key={q.slug}><Link href={`/q/${q.slug}`} className="font-medium text-ink underline-offset-2 hover:text-primary hover:underline">{q.title}</Link> <span className="text-xs text-muted">· {q.skillName}</span></li>
                   ))}
                 </ul>
               ) : <p className="mt-2 text-xs text-muted">Practice questions for this area are on the way.</p>}
@@ -39,6 +41,11 @@ export function LearningPathCard({ plan }: { plan: LearningPlan | null }) {
           ))}
         </ol>
       ) : <p className="text-sm text-muted">Your path appears after your first few questions.</p>}
+      {all.length > 4 ? (
+        <button type="button" className="btn-ghost mt-3 w-full" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
+          {showAll ? "Show the first four areas" : `Show all ${all.length} areas`}
+        </button>
+      ) : null}
     </section>
   );
 }
@@ -93,7 +100,7 @@ export function StrengthsCard({ plan }: { plan: LearningPlan | null }) {
         <div className="mt-4 border-t border-line pt-4">
           <h3 className="text-sm font-semibold">Challenge yourself</h3>
           <ul className="mt-2 space-y-1 text-sm">
-            {challenge.map((q) => <li key={q.slug}><Link href={`/q/${q.slug}`} className="text-primary underline">{q.title}</Link> <span className="text-xs text-muted">· {q.skillName}</span></li>)}
+            {challenge.map((q) => <li key={q.slug}><Link href={`/q/${q.slug}`} className="font-medium text-ink underline-offset-2 hover:text-primary hover:underline">{q.title}</Link> <span className="text-xs text-muted">· {q.skillName}</span></li>)}
           </ul>
         </div>
       ) : null}

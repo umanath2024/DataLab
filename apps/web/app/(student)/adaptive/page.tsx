@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PageBand } from "@/components/ui/PageBand";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { isComplete, levelName, nextQuestion, recordAnswer, startSession, suggestStartLevel, summarizeSession, type AdaptiveItem, type AdaptiveSession } from "@satdl/question-engine";
@@ -74,11 +75,8 @@ function Adaptive() {
     const count = (d: number) => scoped.filter((p) => p.difficulty === d).length;
     return (
       <div className="mx-auto max-w-2xl space-y-5">
-        <header>
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-ink">Adaptive practice</p>
-          <h1 className="text-3xl font-extrabold tracking-tight">Questions that keep up with you</h1>
-          <p className="mt-2 text-muted">Answer correctly and the next question gets harder. Miss one and it eases off so you can rebuild. Your level moves with every answer.</p>
-        </header>
+        <PageBand accent="pink" compact titleId="adaptive-h" title="Questions that keep up with you"
+          lead="Answer correctly and the next question gets harder. Miss one and it eases off so you can rebuild. Your level moves with every answer." />
         {saved && saved.answers.length < saved.length ? (
           <div className="card flex flex-wrap items-center justify-between gap-3 border-indigo p-4">
             <p className="text-sm"><strong>Unfinished session</strong> · {saved.answers.length}/{saved.length} answered{saved.topic ? "" : ""}</p>

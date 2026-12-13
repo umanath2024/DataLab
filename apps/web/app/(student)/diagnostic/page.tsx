@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PageBand } from "@/components/ui/PageBand";
 import { useEffect, useMemo, useState } from "react";
 import type { DiagnosticNext, DiagnosticReport, DiagnosticState, StudentQuestion } from "@satdl/types";
 import { browserApi } from "@/lib/supabase/client";
@@ -83,25 +84,20 @@ export default function DiagnosticPage() {
 
   if (view === "intro") {
     return (
-      <div className="mx-auto max-w-2xl space-y-4">
-        <section className="card anim-rise p-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-ink">Skills check</p>
-          <h1 className="mt-1 text-3xl font-extrabold">Discover your data skills</h1>
-          <p className="mt-3 text-muted">
-            A short check across the kinds of data reasoning SAT questions use: reading tables, graphs and scatterplots, working with percentages, and judging claims against evidence.
-          </p>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li>About 15 to 25 questions, depending on how much evidence we need in each area.</li>
-            <li>You can pause at any time. We save your place.</li>
-            <li>Results are a preliminary snapshot. They become firmer as you practise.</li>
-            <li>It is practice, not a score, and it does not predict your SAT result.</li>
+      <div className="mx-auto max-w-3xl space-y-4">
+        <PageBand accent="violet" titleId="diag-h" title="Discover your data skills"
+          lead="A short check across the kinds of data reasoning SAT questions use: reading tables, graphs and scatterplots, working with percentages, and judging claims against evidence.">
+          <ul className="grid gap-2 text-sm sm:grid-cols-2">
+            {["About 15 to 25 questions, depending on how much evidence we need in each area.", "You can pause at any time. We save your place.", "Results are a preliminary snapshot. They become firmer as you practise.", "It is practice, not a score, and it does not predict your SAT result."].map((t) => (
+              <li key={t} className="flex gap-2 rounded-xl bg-white/[0.08] px-3 py-2 ring-1 ring-white/10"><span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#C4B5FD]" />{t}</li>
+            ))}
           </ul>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button className="btn" disabled={busy} onClick={() => begin(false)}>{busy ? "Starting…" : "Start the check"}</button>
-            <Link className="btn-ghost" href="/adaptive">Practise instead</Link>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button className="btn-band" disabled={busy} onClick={() => begin(false)}>{busy ? "Starting…" : "Start the check"}</button>
+            <Link className="btn-band-ghost" href="/adaptive">Practise instead</Link>
           </div>
-          {error ? <p role="alert" className="mt-3 text-sm text-danger">{error}</p> : null}
-        </section>
+        </PageBand>
+        {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
       </div>
     );
   }
@@ -191,7 +187,7 @@ export default function DiagnosticPage() {
         </section>
 
         <div className="flex flex-wrap gap-3">
-          <Link className="btn" href="/adaptive">Practise with adaptive mode</Link>
+          <Link className="btn-primary" href="/adaptive">Practise with adaptive mode</Link>
           <button className="btn-ghost" disabled={busy} onClick={() => begin(true)}>Retake the check</button>
         </div>
         {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}

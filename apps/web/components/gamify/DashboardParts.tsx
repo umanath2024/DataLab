@@ -1,4 +1,5 @@
 "use client";
+import { PageBand, BandStat } from "@/components/ui/PageBand";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { DailyChallenge, Gamification, ReviewQueue } from "@satdl/types";
@@ -83,11 +84,13 @@ export function ProgressCards({ g, total, accuracy, attempts }: { g: Gamificatio
 export function ContinueLearning({ rec, last }: { rec: { slug: string; title: string; reason: string } | null; last: { slug: string; title: string } | null }) {
   const item = rec ?? last;
   return (
-    <section className="card flex flex-col gap-4 border-indigo p-5 sm:flex-row sm:items-center" aria-labelledby="cont-h">
-      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo text-white"><Icon name="play" /></span>
-      <div className="min-w-0 flex-1">
-        <h2 id="cont-h" className="text-xs font-semibold uppercase tracking-wide text-indigo-ink">Continue learning{rec ? ` · ${rec.reason}` : ""}</h2>
-        <p className="truncate text-lg font-bold">{item ? item.title : "Pick your first topic"}</p>
+    <section className="flex flex-col justify-between gap-4 rounded-3xl bg-cyan-tint p-5 ring-1 ring-cyan sm:p-6" aria-labelledby="cont-h">
+      <div className="flex items-start gap-4">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-cyan text-brand-ink"><Icon name="play" /></span>
+        <div className="min-w-0 flex-1">
+          <h2 id="cont-h" className="text-sm font-semibold text-cyan-ink">Continue learning{rec ? `: ${rec.reason}` : ""}</h2>
+          <p className="mt-0.5 line-clamp-2 font-display text-xl font-bold leading-snug text-ink">{item ? item.title : "Pick your first topic"}</p>
+        </div>
       </div>
       <div className="flex flex-wrap gap-2">
         <Link href={item ? `/q/${item.slug}` : "/learn"} className="btn-primary">{item ? "Resume" : "Start learning"}</Link>
@@ -240,5 +243,30 @@ export function ReviewQueueCard({ q }: { q: ReviewQueue | null }) {
       </div>
       <Link href="/review-queue" className={`${q.dueCount ? "btn-primary" : "btn-ghost"} mt-3 w-full`}>{q.dueCount ? "Review now" : "Open queue"}</Link>
     </section>
+  );
+}
+
+/** Dashboard header: the plot band with the student's name, level and today's numbers. */
+export function DashboardBand({ name, g }: { name: string | null; g: Gamification | null }) {
+  const lv = g ? levelFromXp(g.xp) : null;
+  const first = (name ?? "").trim().split(/\s+/)[0];
+  return (
+    <PageBand titleId="welcome-h" accent="indigo" title={first ? `Welcome back, ${first}` : "Welcome to SAT DataLab"}
+      lead={lv ? `Level ${lv.level}. ${lv.span - lv.into} XP to level ${lv.level + 1}.` : "Practise reading tables and graphs the way the SAT asks."}>
+      {g && lv ? (
+        <>
+          <div className="mb-4 max-w-xl">
+            <div className="h-2.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Progress to next level" aria-valuenow={lv.pct} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-full rounded-full bg-[#A3E635] transition-[width] duration-700" style={{ width: `${lv.pct}%` }} />
+            </div>
+          </div>
+          <dl className="grid max-w-3xl grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+            <BandStat color="pink" label="Day streak" value={`${g.streak.current} ${g.streak.current === 1 ? "day" : "days"}`} hint={g.streak.activeToday ? "Done for today" : g.streak.current ? "Practise today to keep it" : `Best: ${g.streak.best}`} />
+            <BandStat color="indigo" label="Total XP" value={g.xp.toLocaleString()} />
+            <BandStat color="lime" label="Today" value={`${Math.min(g.todayAttempts, DAILY_GOAL)} of ${DAILY_GOAL}`} hint={g.todayAttempts >= DAILY_GOAL ? "Daily goal reached" : `${DAILY_GOAL - g.todayAttempts} more for your daily goal`} />
+          </dl>
+        </>
+      ) : null}
+    </PageBand>
   );
 }

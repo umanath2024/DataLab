@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PageBand } from "@/components/ui/PageBand";
 import { useState } from "react";
 import { DIFFICULTY_LABELS } from "@satdl/shared";
 import { browserApi } from "@/lib/supabase/client";
@@ -57,11 +58,9 @@ export default function ReviewQueuePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-wide text-cyan-ink">Review queue</p>
-        <h1 className="text-3xl font-extrabold tracking-tight">{data.dueCount ? `${data.dueCount} ${data.dueCount === 1 ? "question is" : "questions are"} ready to review` : "You are all caught up"}</h1>
-        <p className="mt-1 text-muted">Questions return on a schedule: missed ones after 4 hours, solved ones after 3, 7 and then 21 days. Reviewing at the right moment is what makes answers stick.</p>
-      </header>
+      <PageBand accent="yellow" compact titleId="rq-h"
+        title={data.dueCount ? `${data.dueCount} ${data.dueCount === 1 ? "question is" : "questions are"} ready to review` : "You are all caught up"}
+        lead="Questions return on a schedule: missed ones after 4 hours, solved ones after 3, 7 and then 21 days. Reviewing at the right moment is what makes answers stick." />
       {data.items.length ? (
         <>
           <button className="btn-primary" onClick={() => setIdx(0)}>Start review ({data.items.length})</button>

@@ -16,6 +16,8 @@
   --yellow: #FBBF24; --yellow-ink: #92400E; --yellow-tint: #FEF4D3;
   --s0: #5145E5; --s1: #DB2777; --s2: #0891B2; --s3: #D97706; --s4: #8B5CF6; --s5: #65A30D;
   --shadow: 0 1px 2px rgb(17 24 39 / 0.05), 0 4px 16px rgb(17 24 39 / 0.05);
+  /* The plot band: the page header used across the student app (deep indigo graph paper). */
+  --band: #221C63; --band-grid: rgb(255 255 255 / 0.07); --band-text: #FFFFFF; --band-muted: rgb(255 255 255 / 0.78);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -32,6 +34,7 @@
   --yellow: #FBBF24; --yellow-ink: #FDE68A; --yellow-tint: #42310A;
   --s0: #818CF8; --s1: #F472B6; --s2: #22D3EE; --s3: #FBBF24; --s4: #A78BFA; --s5: #A3E635;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+  --band: #1B1750; --band-grid: rgb(255 255 255 / 0.06); --band-text: #FFFFFF; --band-muted: rgb(255 255 255 / 0.75);
   color-scheme: dark;
 }
 
@@ -62,6 +65,7 @@
   --color-yellow: var(--yellow); --color-yellow-ink: var(--yellow-ink); --color-yellow-tint: var(--yellow-tint);
   --shadow-card: var(--shadow);
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -71,10 +75,26 @@ body { font-feature-settings: "cv11", "ss01", "tnum"; -webkit-font-smoothing: an
 
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
 
+/* Headings use the display face: lively for a teen audience, still clear at small sizes. */
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.012em; font-optical-sizing: auto; }
+
+/* Plot band: graph paper in deep indigo. Text and controls inside it are white. */
+@utility band {
+  background-color: var(--band);
+  background-image: linear-gradient(var(--band-grid) 1px, transparent 1px), linear-gradient(90deg, var(--band-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+  color: var(--band-text);
+  border-radius: 1.75rem;
+}
+.band :focus-visible { outline-color: #FFFFFF; }
+
 @utility card { @apply rounded-2xl border border-line bg-surface shadow-card; }
 @utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
 @utility btn-primary { @apply btn bg-primary text-on-primary hover:brightness-110 active:scale-[.98]; }
 @utility btn-ghost { @apply btn border border-line bg-surface text-ink hover:bg-surface-alt; }
+@utility btn-band { @apply btn bg-white text-[#221C63] shadow-sm hover:bg-white/90 active:scale-[.98]; }
+@utility btn-band-ghost { @apply btn border border-white/35 bg-white/5 text-white hover:bg-white/15; }
 @utility btn-danger { @apply btn bg-bad text-white hover:brightness-110; }
 @utility input { @apply min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted focus:border-primary focus:outline-none; }
 @utility label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted; }

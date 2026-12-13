@@ -31,14 +31,18 @@ function useAutoHideBar(focus: boolean) {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       if (!barRef.current?.contains(document.activeElement) && !barRef.current?.matches(":hover")) setShown(false);
-    }, 450);
+    }, 250);
   }, []);
   useEffect(() => { setShown(!focus); }, [focus]);
   useEffect(() => {
     if (!focus) return;
     let lastY = window.scrollY;
-    const onMove = (e: MouseEvent) => { if (e.clientY <= 48) reveal(); else if (e.clientY > 120) hideSoon(); };
+    // Only the very top edge reveals the bar, so links near the top of the page stay clickable.
+    const onMove = (e: MouseEvent) => { if (e.clientY <= 6) reveal(); else if (e.clientY > 80) hideSoon(); };
+    // Scroll-to-reveal only on touch screens, where there is no pointer to bring the bar back.
+    const touch = window.matchMedia("(pointer: coarse)").matches;
     const onScroll = () => {
+      if (!touch) return;
       const y = window.scrollY;
       if (y < lastY - 8) reveal(); else if (y > lastY + 8) hideSoon();
       lastY = y;
@@ -85,7 +89,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>
+      <main id="main" className={`mx-auto max-w-7xl px-4 sm:px-6 ${focus ? "pb-6 pt-10" : "py-6"}`}>{children}</main>
       {/* phone tab bar */}
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface md:hidden" aria-label="Main">
         {NAV.map((n) => {

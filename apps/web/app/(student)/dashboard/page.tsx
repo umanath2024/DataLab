@@ -5,7 +5,7 @@ import { useAsync } from "@/lib/useAsync";
 import { Loading, ErrorState } from "@/components/ui/States";
 import { PlacementStartCard, PlacementStatus } from "@/components/gamify/PlacementCard";
 import { LearningPathCard, RecommendedCard, StrengthsCard } from "@/components/gamify/PlanParts";
-import { BadgeShelf, ContinueLearning, DailyChallengeCard, ProgressCards, ReviewQueueCard, WeeklyGoal, SkillGrid, Welcome, WeekActivity } from "@/components/gamify/DashboardParts";
+import { DashboardBand, BadgeShelf, ContinueLearning, DailyChallengeCard, ProgressCards, ReviewQueueCard, WeeklyGoal, SkillGrid, WeekActivity } from "@/components/gamify/DashboardParts";
 
 export default function DashboardPage() {
   const { data, error, loading, reload } = useAsync(async () => {
@@ -28,8 +28,8 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <DashboardBand name={d.displayName} g={g} />
       <PlacementStartCard />
-      <Welcome name={d.displayName} g={g} />
       <PlacementStatus />
       {g ? <ProgressCards g={g} total={d.totalPublished} accuracy={d.accuracy} attempts={d.attempts} /> : <LegacyStats d={d} />}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
