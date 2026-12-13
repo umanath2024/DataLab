@@ -181,7 +181,7 @@ function AlgorithmView({ a, onChanged }: { a: AlgorithmAdmin; onChanged: (next: 
           <label htmlFor="alg-reason" className="mb-1 block text-xs font-medium">Reason (at least 10 characters)</label>
           <input id="alg-reason" className="input" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} />
         </div>
-        <div className="sm:col-span-2"><button className="btn" disabled={busy}>{busy ? "Publishing…" : "Publish version"}</button></div>
+        <div className="sm:col-span-2"><button className="btn-primary" disabled={busy}>{busy ? "Publishing…" : "Publish version"}</button></div>
       </form>
 
       <form className="card grid gap-3 p-5 sm:grid-cols-2" onSubmit={changeWeight}>

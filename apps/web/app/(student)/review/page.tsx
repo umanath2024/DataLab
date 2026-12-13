@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PageBand } from "@/components/ui/PageBand";
 import { useState } from "react";
 import type { AnswerResult } from "@satdl/types";
 import { browserApi } from "@/lib/supabase/client";
@@ -20,11 +21,8 @@ export default function ReviewPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold">Review</h1>
-          <p className="text-sm text-muted">Every question you&apos;ve answered, with the full explanation.</p>
-        </div>
+      <PageBand accent="yellow" compact titleId="review-h" title="Review" lead="Every question you've answered, with the full explanation." />
+      <div className="flex flex-wrap items-end justify-end gap-3">
         <div className="flex gap-2">
           <button className={`chip min-h-9 ${filter === "all" ? "border-primary text-primary" : ""}`} onClick={() => setFilter("all")}>All</button>
           <button className={`chip min-h-9 ${filter === "wrong" ? "border-primary text-primary" : ""}`} onClick={() => setFilter("wrong")}>Missed last time</button>
