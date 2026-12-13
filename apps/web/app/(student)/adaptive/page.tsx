@@ -20,6 +20,15 @@ const load = (): AdaptiveSession | null => {
 const save = (s: AdaptiveSession | null) => {
   try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch { /* storage unavailable: session lives in memory only */ }
 };
+const OPTS_KEY = "satdl-adaptive-opts";
+const DIAG_KEY = "satdl-diagnostic";
+interface Opts { timed: boolean; diagnostic: boolean }
+const loadOpts = (): Opts => { try { return { timed: false, diagnostic: false, ...JSON.parse(localStorage.getItem(OPTS_KEY) ?? "{}") }; } catch { return { timed: false, diagnostic: false }; } };
+const saveOpts = (o: Opts) => { try { localStorage.setItem(OPTS_KEY, JSON.stringify(o)); } catch { /* ignore */ } };
+const loadDiag = (): { level: number; at: number } | null => { try { const d = JSON.parse(localStorage.getItem(DIAG_KEY) ?? "null"); return d && typeof d.level === "number" ? d : null; } catch { return null; } };
+/** SAT pace is roughly 70 seconds a question; harder items get a little longer. */
+const TARGET_SEC = { 1: 60, 2: 80, 3: 100 } as const;
+interface Timing { id: string; sec: number; target: number }
 const toItem = (q: QuestionSummary): AdaptiveItem => ({ id: q.id, slug: q.slug, difficulty: q.difficulty, topicSlug: q.topicSlug, locked: q.locked, attempted: q.attempted, lastCorrect: q.lastCorrect });
 
 function Adaptive() {
@@ -31,8 +40,10 @@ function Adaptive() {
   const [saved, setSaved] = useState<AdaptiveSession | null>(null);
   const [length, setLength] = useState(10);
   const [topic, setTopic] = useState<string>(params.get("topic") ?? "");
+  const [opts, setOpts] = useState<Opts>({ timed: false, diagnostic: false });
+  const [diag, setDiag] = useState<{ level: number; at: number } | null>(null);
 
-  useEffect(() => { setSaved(load()); }, []);
+  useEffect(() => { setSaved(load()); setDiag(loadDiag()); const o = loadOpts(); setOpts({ timed: o.timed, diagnostic: false }); }, []);
   const pool = useMemo(() => (qs.data ?? []).map(toItem), [qs.data]);
 
   const update = useCallback((s: AdaptiveSession | null) => { setSession(s); save(s); }, []);
@@ -42,7 +53,7 @@ function Adaptive() {
 
   if (!session) {
     const scoped = pool.filter((p) => !p.locked && (!topic || p.topicSlug === topic));
-    const start = suggestStartLevel(scoped);
+    const start = Math.max(suggestStartLevel(scoped), diag?.level ?? 0);
     const count = (d: number) => scoped.filter((p) => p.difficulty === d).length;
     return (
       <div className="mx-auto max-w-2xl space-y-5">
@@ -54,7 +65,7 @@ function Adaptive() {
         {saved && saved.answers.length < saved.length ? (
           <div className="card flex flex-wrap items-center justify-between gap-3 border-indigo p-4">
             <p className="text-sm"><strong>Unfinished session</strong> · {saved.answers.length}/{saved.length} answered{saved.topic ? "" : ""}</p>
-            <div className="flex gap-2"><button className="btn-primary" onClick={() => update(saved)}>Resume</button><button className="btn-ghost" onClick={() => { save(null); setSaved(null); }}>Discard</button></div>
+            <div className="flex gap-2"><button className="btn-primary" onClick={() => { setOpts(loadOpts()); update(saved); }}>Resume</button><button className="btn-ghost" onClick={() => { save(null); setSaved(null); }}>Discard</button></div>
           </div>
         ) : null}
         <section className="card space-y-5 p-5">
@@ -77,18 +88,33 @@ function Adaptive() {
           <p className="text-sm text-muted">
             You will start around <strong className="text-ink">{levelName(start)}</strong>, based on your history. The pool has {count(1)} easy, {count(2)} medium and {count(3)} hard questions here.
           </p>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line px-3">
+            <input type="checkbox" className="h-5 w-5 accent-[var(--primary)]" checked={opts.timed} onChange={(e) => setOpts({ ...opts, timed: e.target.checked })} />
+            <span className="text-sm"><strong>Timed mode.</strong> A pace clock for each question (about 60 to 100 seconds, like the real test). It never cuts you off.</span>
+          </label>
           <button className="btn-primary w-full" disabled={scoped.length < 3}
-            onClick={() => { const s = startSession({ pool: scoped, length, topic: topic || null, startLevel: start }); const nq = nextQuestion(s, pool); update(nq ? { ...s, current: nq.id } : s); }}>
+            onClick={() => { saveOpts({ timed: opts.timed, diagnostic: false }); const s = startSession({ pool: scoped, length, topic: topic || null, startLevel: start }); const nq = nextQuestion(s, pool); update(nq ? { ...s, current: nq.id } : s); }}>
             Start adaptive session
           </button>
           {scoped.length < 3 ? <p className="text-sm text-bad">Not enough questions in this area yet.</p> : null}
+        </section>
+        <section className="card flex flex-wrap items-center justify-between gap-3 border-cyan p-4">
+          <div className="min-w-0">
+            <h2 className="font-bold">Placement check</h2>
+            <p className="text-sm text-muted">{diag ? `Your last check placed you at ${levelName(diag.level)} (${new Date(diag.at).toLocaleDateString()}). Retake it any time.` : "6 mixed questions that set your starting level, so practice begins at the right difficulty."}</p>
+          </div>
+          <button className="btn-ghost" onClick={() => {
+            const sc = pool.filter((p) => !p.locked);
+            saveOpts({ timed: opts.timed, diagnostic: true }); setOpts({ ...opts, diagnostic: true });
+            const s = startSession({ pool: sc, length: 6, topic: null, startLevel: 2 }); const nq = nextQuestion(s, pool); update(nq ? { ...s, current: nq.id } : s);
+          }}>{diag ? "Retake" : "Take the check"}</button>
         </section>
         <Link href="/learn" className="text-sm text-primary underline">Prefer to choose a difficulty yourself? Browse Easy, Medium and Hard →</Link>
       </div>
     );
   }
 
-  return <Play key="play" session={session} pool={pool} update={update} onExit={() => { update(null); setSaved(null); qs.reload(); }} topicName={(slug: string) => topics.data!.find((t) => t.slug === slug)?.name ?? slug} />;
+  return <Play key="play" opts={opts} session={session} pool={pool} update={update} onExit={() => { update(null); setSaved(null); qs.reload(); }} topicName={(slug: string) => topics.data!.find((t) => t.slug === slug)?.name ?? slug} />;
 }
 
 function LevelMeter({ level }: { level: number }) {
@@ -104,7 +130,18 @@ function LevelMeter({ level }: { level: number }) {
   );
 }
 
-function Play({ session, pool, update, onExit, topicName }: { session: AdaptiveSession; pool: AdaptiveItem[]; update: (s: AdaptiveSession | null) => void; onExit: () => void; topicName: (s: string) => string }) {
+function PaceClock({ sec, target, stopped }: { sec: number; target: number; stopped: boolean }) {
+  const over = sec > target;
+  const m = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, "0");
+  return (
+    <div className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 ${over ? "border-pink bg-pink-tint text-pink-ink" : "border-line bg-surface-alt"}`} role="timer" aria-label={`Time on this question: ${sec} seconds, target ${target}`}>
+      <Icon name="clock" className="h-5 w-5" />
+      <div className="leading-tight"><p className="text-base font-extrabold tabular">{m}:{ss}</p><p className="text-[11px] font-semibold">{over ? "Over pace" : stopped ? "On pace" : `Target ${target}s`}</p></div>
+    </div>
+  );
+}
+
+function Play({ opts, session, pool, update, onExit, topicName }: { opts: Opts; session: AdaptiveSession; pool: AdaptiveItem[]; update: (s: AdaptiveSession | null) => void; onExit: () => void; topicName: (s: string) => string }) {
   const api = browserApi();
   const progress = useProgressToast();
   // The question on screen is frozen until the student presses Next, so recording an
@@ -114,11 +151,26 @@ function Play({ session, pool, update, onExit, topicName }: { session: AdaptiveS
   const q = useAsync<StudentQuestion | null>(() => (item && !done ? api.getQuestion(item.slug) : Promise.resolve(null)), [item?.slug, done]);
   const answeredRef = useRef(session);
   answeredRef.current = session;
+  const [times, setTimes] = useState<Timing[]>([]);
+  const [elapsed, setElapsed] = useState(0);
+  const startedAt = useRef(Date.now());
+  useEffect(() => { startedAt.current = Date.now(); setElapsed(0); }, [item?.id]);
 
   // make sure a refresh resumes the same question
   useEffect(() => { if (item && session.current !== item.id && !session.answers.some((a) => a.id === item.id)) update({ ...session, current: item.id }); }, [item, session, update]);
 
-  if (done) return <Summary session={session} topicName={topicName} onAgain={onExit} />;
+  const answeredNow = !!item && session.answers.some((a) => a.id === item.id);
+  useEffect(() => {
+    if (!opts.timed || !item || answeredNow || q.loading) return;
+    const t = setInterval(() => setElapsed(Math.round((Date.now() - startedAt.current) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [opts.timed, item, answeredNow, q.loading]);
+  useEffect(() => {
+    if (!item || !answeredNow) return;
+    setTimes((t) => (t.some((x) => x.id === item.id) ? t : [...t, { id: item.id, sec: Math.round((Date.now() - startedAt.current) / 1000), target: TARGET_SEC[item.difficulty] }]));
+  }, [answeredNow, item]);
+
+  if (done) return <Summary session={session} opts={opts} times={times} topicName={topicName} onAgain={onExit} />;
   if (q.loading || !q.data) return q.error ? <ErrorState message={q.error} onRetry={q.reload} /> : <Loading label="Loading next question…" />;
   const question = q.data;
   const answeredCurrent = session.answers.some((a) => a.id === item!.id);
@@ -131,6 +183,7 @@ function Play({ session, pool, update, onExit, topicName }: { session: AdaptiveS
         <ProgressRing value={(n / session.length) * 100} size={56} stroke={6} color="var(--indigo)" label="Session progress"><span className="text-xs font-extrabold tabular">{n}/{session.length}</span></ProgressRing>
         <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-muted">Question {n + 1} of {session.length}</p><p className="text-sm font-semibold">{DIFFICULTY_LABELS[item!.difficulty]} · {topicName(item!.topicSlug)}</p></div>
         <LevelMeter level={session.level} />
+        {opts.timed ? <PaceClock sec={answeredNow ? (times.find((t) => t.id === item!.id)?.sec ?? elapsed) : elapsed} target={TARGET_SEC[item!.difficulty]} stopped={answeredNow} /> : null}
         <button className="btn-ghost ml-auto text-xs" onClick={() => { if (confirm("End this session? Your answers so far are already saved.")) onExit(); }}>End session</button>
       </div>
       <QuestionPlayer
@@ -149,14 +202,21 @@ function Play({ session, pool, update, onExit, topicName }: { session: AdaptiveS
   );
 }
 
-function Summary({ session, topicName, onAgain }: { session: AdaptiveSession; topicName: (s: string) => string; onAgain: () => void }) {
+function Summary({ session, opts, times, topicName, onAgain }: { session: AdaptiveSession; opts: Opts; times: Timing[]; topicName: (s: string) => string; onAgain: () => void }) {
   const s = summarizeSession(session);
-  useEffect(() => { /* keep finished sessions out of storage so Resume never offers them */ save(null); }, []);
+  useEffect(() => {
+    // keep finished sessions out of storage so Resume never offers them
+    save(null);
+    if (opts.diagnostic) { try { localStorage.setItem(DIAG_KEY, JSON.stringify({ level: s.finalLevel, at: Date.now() })); } catch { /* ignore */ } }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const onPace = times.filter((t) => t.sec <= t.target).length;
+  const avg = times.length ? Math.round(times.reduce((n, t) => n + t.sec, 0) / times.length) : 0;
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <section className="card anim-rise p-6 text-center">
         <p className="text-xs font-semibold uppercase tracking-wide text-indigo-ink">Session complete</p>
-        <h1 className="mt-1 text-3xl font-extrabold">{s.reachedTop ? "You topped out on Hard" : `You finished at ${s.levelName}`}</h1>
+        <h1 className="mt-1 text-3xl font-extrabold">{opts.diagnostic ? `Placement: ${s.levelName}` : s.reachedTop ? "You topped out on Hard" : `You finished at ${s.levelName}`}</h1>
         <div className="mt-5 flex items-center justify-center gap-6">
           <ProgressRing value={s.accuracy ?? 0} size={104} stroke={10} color="var(--cyan)" label="Accuracy"><span className="text-2xl font-extrabold tabular">{s.correct}/{s.answered}</span></ProgressRing>
           <dl className="text-left text-sm">
@@ -165,6 +225,10 @@ function Summary({ session, topicName, onAgain }: { session: AdaptiveSession; to
           </dl>
         </div>
       </section>
+      {opts.diagnostic ? <section className="card border-cyan p-5 text-center"><h2 className="font-bold">Starting level saved: {s.levelName}</h2><p className="text-sm text-muted">Adaptive practice will now begin around this level.</p></section> : null}
+      {opts.timed && times.length ? (
+        <section className="card p-5"><h2 className="mb-1 font-bold">Pace</h2><p className="text-sm text-muted">You finished {onPace} of {times.length} questions within the target time. Average {avg}s per question (the real test allows about 70s).</p></section>
+      ) : null}
       <section className="card p-5">
         <h2 className="mb-3 font-bold">By difficulty</h2>
         <ul className="space-y-2">

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import type { DailyChallenge, Gamification } from "@satdl/types";
+import { useEffect, useState } from "react";
+import type { DailyChallenge, Gamification, ReviewQueue } from "@satdl/types";
 import { BADGES, DAILY_GOAL, DIFFICULTY_LABELS, MASTERY_LABEL, evaluateBadges, levelFromXp, masteryOf, type BadgeStats } from "@satdl/shared";
 import { ACCENT, Icon, TOPIC_STYLE } from "./Icon";
 import { ProgressRing } from "./ProgressRing";
@@ -194,6 +195,50 @@ export function BadgeShelf({ stats }: { stats: BadgeStats }) {
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+const GOAL_KEY = "satdl-weekly-goal";
+const GOALS = [15, 30, 50] as const;
+
+/** Weekly goal: questions answered over the last 7 days. The target is a per-device setting (localStorage). */
+export function WeeklyGoal({ g }: { g: Gamification }) {
+  const [goal, setGoal] = useState<number>(30);
+  useEffect(() => { try { const v = Number(localStorage.getItem(GOAL_KEY)); if (GOALS.includes(v as 15)) setGoal(v); } catch { /* ignore */ } }, []);
+  const done = g.week.reduce((n, d) => n + d.attempts, 0);
+  const pct = Math.min(100, (done / goal) * 100);
+  return (
+    <section className="card p-5" aria-labelledby="goal-h">
+      <div className="flex items-center gap-4">
+        <ProgressRing value={pct} size={72} stroke={8} color="var(--lime)" label="Weekly goal"><span className="text-sm font-extrabold tabular">{done}/{goal}</span></ProgressRing>
+        <div className="min-w-0">
+          <h2 id="goal-h" className="font-bold">Weekly goal</h2>
+          <p className="text-sm text-muted">{done >= goal ? "Goal reached. Nice work." : `${goal - done} more questions in the last-7-days window`}</p>
+        </div>
+      </div>
+      <div className="mt-3 flex gap-2" role="radiogroup" aria-label="Weekly goal size">
+        {GOALS.map((n) => (
+          <button key={n} role="radio" aria-checked={goal === n} onClick={() => { setGoal(n); try { localStorage.setItem(GOAL_KEY, String(n)); } catch { /* ignore */ } }}
+            className={`min-h-9 flex-1 rounded-lg border-2 text-sm font-bold ${goal === n ? "border-primary bg-primary text-on-primary" : "border-line hover:border-primary"}`}>{n}</button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function ReviewQueueCard({ q }: { q: ReviewQueue | null }) {
+  if (!q) return null;
+  return (
+    <section className="card p-5" aria-labelledby="rq-h">
+      <div className="flex items-start gap-3">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cyan-tint text-cyan-ink"><Icon name="clock" /></span>
+        <div className="min-w-0 flex-1">
+          <h2 id="rq-h" className="font-bold">Review queue</h2>
+          <p className="text-sm text-muted">{q.dueCount ? `${q.dueCount} due now${q.missedCount ? ` · ${q.missedCount} missed overall` : ""}` : "Nothing due. Come back after your next session."}</p>
+        </div>
+      </div>
+      <Link href="/review-queue" className={`${q.dueCount ? "btn-primary" : "btn-ghost"} mt-3 w-full`}>{q.dueCount ? "Review now" : "Open queue"}</Link>
     </section>
   );
 }

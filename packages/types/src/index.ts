@@ -268,3 +268,10 @@ export interface DailyChallenge {
   doneToday: boolean;
   triedToday: boolean;
 }
+
+export interface ReviewQueue {
+  dueCount: number;
+  missedCount: number;
+  nextDueAt: string | null;
+  items: { slug: string; title: string; difficulty: Difficulty; topicName: string; topicSlug: string; reason: "missed" | "refresh"; dueAt: string }[];
+}

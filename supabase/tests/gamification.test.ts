@@ -30,6 +30,30 @@ const q = async (sql: string) => (await db.query(sql)).rows as any[];
 const as = (uid: string | null) => db.exec(`select set_config('test.uid', '${uid ?? ""}', false)`);
 const gam = async (tz = "UTC") => (await q(`select public.get_gamification('${tz}') g`))[0].g;
 
+describe("review queue SQL", () => {
+  it("schedules misses after 4h and corrects on a growing ladder", async () => {
+    const db2 = new PGlite();
+    await db2.exec(STUB);
+    await db2.exec(readFileSync(join(__dirname, "../migrations/20261212000008_review_queue.sql"), "utf8"));
+    await db2.exec(`alter table public.student_progress add column attempts_count int default 1, add column correct_count int default 0, add column last_is_correct boolean, add column last_attempt_at timestamptz`);
+    await db2.exec(`insert into auth.users values ('${U}'); insert into public.topics(slug,name) values ('t','T');
+      insert into public.skills(topic_id,name) select id,'S' from public.topics;`);
+    const mk = async (slug: string) => db2.exec(`insert into public.questions(slug,title,topic_id,skill_id,difficulty) select '${slug}','${slug}',t.id,s.id,1 from public.topics t, public.skills s`);
+    for (const s of ["miss-old", "miss-new", "ok1-old", "ok1-new", "ok3-old"]) await mk(s);
+    const prog = (slug: string, ok: boolean, c: number, ago: string) => db2.exec(`insert into public.student_progress(user_id,question_id,completed,last_is_correct,correct_count,last_attempt_at)
+      select '${U}', id, ${ok}, ${ok}, ${c}, now() - interval '${ago}' from public.questions where slug='${slug}'`);
+    await prog("miss-old", false, 0, "5 hours"); await prog("miss-new", false, 0, "1 hour");
+    await prog("ok1-old", true, 1, "4 days"); await prog("ok1-new", true, 1, "1 day"); await prog("ok3-old", true, 3, "10 days");
+    await db2.exec(`select set_config('test.uid','${U}',false)`);
+    const r = (await db2.query(`select public.get_review_queue() q`)).rows[0] as any;
+    expect(r.q.items.map((i: any) => i.slug)).toEqual(["miss-old", "ok1-old"]); // misses first, then refreshers
+    expect(r.q.items[0].reason).toBe("missed");
+    expect(r.q.dueCount).toBe(2);
+    expect(r.q.missedCount).toBe(2);
+    expect(r.q.nextDueAt).not.toBeNull();
+  });
+});
+
 describe("gamification SQL", () => {
   let easy: string, hard: string;
   beforeAll(async () => {

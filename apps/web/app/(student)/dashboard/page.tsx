@@ -3,19 +3,19 @@ import Link from "next/link";
 import { browserApi } from "@/lib/supabase/client";
 import { useAsync } from "@/lib/useAsync";
 import { Loading, ErrorState } from "@/components/ui/States";
-import { BadgeShelf, ContinueLearning, DailyChallengeCard, ProgressCards, SkillGrid, Welcome, WeekActivity } from "@/components/gamify/DashboardParts";
+import { BadgeShelf, ContinueLearning, DailyChallengeCard, ProgressCards, ReviewQueueCard, WeeklyGoal, SkillGrid, Welcome, WeekActivity } from "@/components/gamify/DashboardParts";
 
 export default function DashboardPage() {
   const { data, error, loading, reload } = useAsync(async () => {
     const api = browserApi();
     const d = await api.getDashboard();
     // Engagement data is optional: if the new functions are not deployed yet the dashboard still works.
-    const [g, c] = await Promise.all([api.getGamification().catch(() => null), api.getDailyChallenge().catch(() => null)]);
-    return { d, g, c };
+    const [g, c, rq] = await Promise.all([api.getGamification().catch(() => null), api.getDailyChallenge().catch(() => null), api.getReviewQueue().catch(() => null)]);
+    return { d, g, c, rq };
   }, []);
   if (loading) return <Loading label="Loading your dashboard…" />;
   if (error || !data) return <ErrorState message={error ?? "Could not load dashboard."} onRetry={reload} />;
-  const { d, g, c } = data;
+  const { d, g, c, rq } = data;
   const last = d.recent[0] ? { slug: d.recent[0].slug, title: d.recent[0].title } : null;
 
   return (
@@ -48,6 +48,8 @@ export default function DashboardPage() {
           </section>
         </div>
         <div className="space-y-4">
+          <ReviewQueueCard q={rq} />
+          {g ? <WeeklyGoal g={g} /> : null}
           {g ? <BadgeShelf stats={{ g, attempts: d.attempts, accuracy: d.accuracy }} /> : null}
           <section className="card p-5" aria-labelledby="bm-h">
             <h2 id="bm-h" className="mb-3 font-bold">Bookmarked</h2>
