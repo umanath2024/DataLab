@@ -379,3 +379,16 @@ export interface Recommendation extends PlanQuestion {
   id: string;
   createdAt: string;
 }
+
+/** Profile sections as the server returns them. A null section means the student has not filled it in yet. */
+export interface ProfileSections {
+  personal: { avatarKey: string; ageRange: string | null; country: string | null; stateRegion: string | null; timeZone: string | null; language: string } | null;
+  academic: { gradeLevel: string | null; schoolYear: string | null; graduationYear: number | null; schoolName: string | null; mathCourse: string | null; englishCourse: string | null; academicLevel: string | null; priorSatExperience: string } | null;
+  goals: { goals: string[]; targetTestDate: string | null; targetScore: number | null } | null;
+  learning: { preferences: string[] } | null;
+  schedule: { weeklyMinutes: number; studyDays: string[]; preferredTime: string } | null;
+  accessibility: { fontSize: string; highContrast: boolean; reduceMotion: boolean; soundEffects: boolean; haptics: boolean; chartDescriptions: boolean; preferredVisualization: string } | null;
+  notifications: { practiceReminders: boolean; weeklySummary: boolean; newContent: boolean; channelEmail: boolean; channelPush: boolean } | null;
+  privacy: { guardianEmail: string | null; guardianInvolvement: string; guardianConsentConfirmed: boolean; analyticsOptIn: boolean; marketingOptIn: boolean } | null;
+  deletionRequested: boolean;
+}

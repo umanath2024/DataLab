@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   AnswerResult, AnswerSubmission, AppRole, DashboardData, QuestionDocument, QuestionStatus,
-  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, SkillProfile, DiagnosticState, DiagnosticNext, DiagnosticListItem, DiagnosticReport, LearningPlan, Recommendation, Topic, UsageStats, ClientPlatform,
+  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, SkillProfile, DiagnosticState, DiagnosticNext, DiagnosticListItem, DiagnosticReport, LearningPlan, Recommendation, ProfileSections, Topic, UsageStats, ClientPlatform,
 } from "@satdl/types";
 
 /**
@@ -94,6 +94,12 @@ export function createApi(sb: SupabaseClient, client?: ClientPlatform) {
     getLearningPlan: () => rpc<LearningPlan>(sb, "get_learning_plan"),
     getRecommendations: () => rpc<Recommendation[]>(sb, "get_recommendations"),
     dismissRecommendation: (id: string) => rpc<boolean>(sb, "dismiss_recommendation", { p_id: id }),
+    // Student profile (phase 4)
+    getProfileSections: () => rpc<ProfileSections>(sb, "get_profile_sections"),
+    saveProfileSection: (section: string, data: Record<string, unknown>) =>
+      rpc<ProfileSections>(sb, "save_profile_section", { p_section: section, p_data: data }),
+    exportLearningData: () => rpc<Record<string, unknown>>(sb, "export_my_learning_data"),
+    requestAccountDeletion: () => rpc<{ requested: boolean; status: string }>(sb, "request_account_deletion"),
     getDailyChallenge: () => rpc<DailyChallenge | null>(sb, "get_daily_challenge", { p_tz: localTz() }),
     toggleBookmark: (questionId: string) => rpc<boolean>(sb, "toggle_bookmark", { p_question_id: questionId }),
     myRoles: () => rpc<AppRole[]>(sb, "get_my_roles"),
