@@ -27,7 +27,7 @@ export default function DashboardPage() {
   const last = d.recent[0] ? { slug: d.recent[0].slug, title: d.recent[0].title } : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <DashboardBand name={d.displayName} g={g} />
       <PlacementStartCard />
       <PlacementStatus />

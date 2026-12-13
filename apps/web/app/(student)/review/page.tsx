@@ -21,7 +21,7 @@ export default function ReviewPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      <PageBand accent="yellow" compact titleId="review-h" title="Review" lead="Every question you've answered, with the full explanation." />
+      <PageBand accent="yellow" titleId="review-h" title="Review" lead="Every question you've answered, with the full explanation." />
       <div className="flex flex-wrap items-end justify-end gap-3">
         <div className="flex gap-2">
           <button className={`chip min-h-9 ${filter === "all" ? "border-primary text-primary" : ""}`} onClick={() => setFilter("all")}>All</button>

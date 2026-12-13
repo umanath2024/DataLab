@@ -84,7 +84,7 @@ export function ProgressCards({ g, total, accuracy, attempts }: { g: Gamificatio
 export function ContinueLearning({ rec, last }: { rec: { slug: string; title: string; reason: string } | null; last: { slug: string; title: string } | null }) {
   const item = rec ?? last;
   return (
-    <section className="flex flex-col justify-between gap-4 rounded-3xl bg-cyan-tint p-5 ring-1 ring-cyan sm:p-6" aria-labelledby="cont-h">
+    <section className="flex flex-col justify-between gap-3 rounded-2xl bg-cyan-tint p-4 ring-1 ring-cyan sm:p-5" aria-labelledby="cont-h">
       <div className="flex items-start gap-4">
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-cyan text-brand-ink"><Icon name="play" /></span>
         <div className="min-w-0 flex-1">
@@ -103,7 +103,7 @@ export function ContinueLearning({ rec, last }: { rec: { slug: string; title: st
 export function DailyChallengeCard({ c }: { c: DailyChallenge | null }) {
   if (!c) return null;
   return (
-    <section className={`card anim-rise relative overflow-hidden p-5 ${c.doneToday ? "border-ok" : "border-yellow"}`} aria-labelledby="daily-h">
+    <section className={`card anim-rise relative overflow-hidden p-4 sm:p-5 ${c.doneToday ? "border-ok" : "border-yellow"}`} aria-labelledby="daily-h">
       <div className="flex items-start gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-yellow text-brand-ink"><Icon name="star" /></span>
         <div className="min-w-0 flex-1">
@@ -112,7 +112,7 @@ export function DailyChallengeCard({ c }: { c: DailyChallenge | null }) {
           <p className="mt-1 text-sm text-muted">{c.topicName} · {DIFFICULTY_LABELS[c.difficulty]} · ~{c.estMinutes} min</p>
         </div>
       </div>
-      <div className="mt-4 flex items-center justify-between gap-3">
+      <div className="mt-3 flex items-center justify-between gap-3">
         <span className="chip"><Icon name="bolt" className="h-3.5 w-3.5" /> +{c.xpReward} XP</span>
         {c.doneToday
           ? <span className="inline-flex items-center gap-1 text-sm font-semibold text-ok"><Icon name="check" className="h-4 w-4" /> Completed today</span>
@@ -252,21 +252,20 @@ export function DashboardBand({ name, g }: { name: string | null; g: Gamificatio
   const first = (name ?? "").trim().split(/\s+/)[0];
   return (
     <PageBand titleId="welcome-h" accent="indigo" title={first ? `Welcome back, ${first}` : "Welcome to SAT DataLab"}
-      lead={lv ? `Level ${lv.level}. ${lv.span - lv.into} XP to level ${lv.level + 1}.` : "Practise reading tables and graphs the way the SAT asks."}>
-      {g && lv ? (
-        <>
-          <div className="mb-4 max-w-xl">
-            <div className="h-2.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Progress to next level" aria-valuenow={lv.pct} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full rounded-full bg-[#A3E635] transition-[width] duration-700" style={{ width: `${lv.pct}%` }} />
-            </div>
-          </div>
-          <dl className="grid max-w-3xl grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
-            <BandStat color="pink" label="Day streak" value={`${g.streak.current} ${g.streak.current === 1 ? "day" : "days"}`} hint={g.streak.activeToday ? "Done for today" : g.streak.current ? "Practise today to keep it" : `Best: ${g.streak.best}`} />
-            <BandStat color="indigo" label="Total XP" value={g.xp.toLocaleString()} />
-            <BandStat color="lime" label="Today" value={`${Math.min(g.todayAttempts, DAILY_GOAL)} of ${DAILY_GOAL}`} hint={g.todayAttempts >= DAILY_GOAL ? "Daily goal reached" : `${DAILY_GOAL - g.todayAttempts} more for your daily goal`} />
-          </dl>
-        </>
-      ) : null}
-    </PageBand>
+      lead={lv ? (
+        <span className="flex items-center gap-3">
+          <span className="shrink-0">Level {lv.level} · {lv.span - lv.into} XP to level {lv.level + 1}</span>
+          <span className="h-2 w-full max-w-[12rem] overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Progress to next level" aria-valuenow={lv.pct} aria-valuemin={0} aria-valuemax={100}>
+            <span className="block h-full rounded-full bg-[#A3E635]" style={{ width: `${lv.pct}%` }} />
+          </span>
+        </span>
+      ) : "Practise reading tables and graphs the way the SAT asks."}
+      aside={g ? (
+        <dl className="flex flex-wrap gap-2">
+          <BandStat color="pink" label="Day streak" value={`${g.streak.current} ${g.streak.current === 1 ? "day" : "days"}`} hint={g.streak.activeToday ? "Done for today" : g.streak.current ? "Practise today to keep it" : `Best: ${g.streak.best}`} />
+          <BandStat color="indigo" label="Total XP" value={g.xp.toLocaleString()} />
+          <BandStat color="lime" label="Today" value={`${Math.min(g.todayAttempts, DAILY_GOAL)} of ${DAILY_GOAL}`} hint={g.todayAttempts >= DAILY_GOAL ? "Daily goal reached" : `${DAILY_GOAL - g.todayAttempts} more for your daily goal`} />
+        </dl>
+      ) : undefined} />
   );
 }

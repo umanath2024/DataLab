@@ -58,9 +58,9 @@ export default function ReviewQueuePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <PageBand accent="yellow" compact titleId="rq-h"
+      <PageBand accent="yellow" titleId="rq-h"
         title={data.dueCount ? `${data.dueCount} ${data.dueCount === 1 ? "question is" : "questions are"} ready to review` : "You are all caught up"}
-        lead="Questions return on a schedule: missed ones after 4 hours, solved ones after 3, 7 and then 21 days. Reviewing at the right moment is what makes answers stick." />
+        lead="Missed questions come back after 4 hours; solved ones after 3, 7 and 21 days." />
       {data.items.length ? (
         <>
           <button className="btn-primary" onClick={() => setIdx(0)}>Start review ({data.items.length})</button>

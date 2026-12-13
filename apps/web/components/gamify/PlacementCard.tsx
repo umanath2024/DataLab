@@ -39,10 +39,10 @@ export function PlacementStartCard() {
   const state = usePlacement();
   if (!state.ready || state.diag) return null;
   return (
-    <section className="flex flex-col gap-4 rounded-3xl bg-yellow-tint p-5 ring-2 ring-yellow sm:flex-row sm:items-center sm:justify-between sm:p-6" aria-labelledby="placement-h">
+    <section className="flex flex-col gap-3 rounded-2xl bg-yellow-tint px-4 py-3 ring-2 ring-yellow sm:flex-row sm:items-center sm:justify-between sm:px-5" aria-labelledby="placement-h">
       <div className="max-w-2xl">
-        <h2 id="placement-h" className="text-xl font-extrabold text-ink">Start here: take your placement check</h2>
-        <p className="mt-1 text-sm text-ink/80">Six mixed questions, about five minutes. It sets your starting level so practice begins at the right difficulty. Nothing here counts as a score.</p>
+        <h2 id="placement-h" className="text-lg font-extrabold text-ink">Start here: take your placement check</h2>
+        <p className="text-sm text-ink/80">Six questions, about five minutes. It sets your starting level. Nothing here counts as a score.</p>
       </div>
       <Link href="/adaptive?placement=1" className="btn shrink-0 bg-[#221C63] text-white hover:brightness-125">Start the placement check</Link>
     </section>
