@@ -4,6 +4,7 @@ import { getSessionInfo } from "@/lib/supabase/server";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { AdminNav } from "./AdminNav";
+import { AdminSignOut } from "@/components/admin/AdminSignOut";
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +33,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <aside className="border-b border-white/10 bg-brand-ink text-white lg:min-h-screen lg:border-b-0">
         <div className="flex items-center justify-between gap-2 px-4 py-4 lg:block">
           <Link href="/admin" className="[&_span]:!text-white"><Logo suffix="Studio" /></Link>
-          <div className="lg:hidden"><ThemeToggle /></div>
+          <div className="flex items-center gap-2 lg:hidden"><ThemeToggle /><AdminSignOut /></div>
         </div>
         <AdminNav isAdmin={isAdmin} />
         <div className="hidden px-4 py-6 text-xs text-white/60 lg:block">
           <p className="truncate">{s.email}</p>
           <p className="mt-0.5 font-semibold uppercase tracking-wider text-brand-amber">{isAdmin ? "Administrator" : "Reviewer"}</p>
           <Link href="/dashboard" className="mt-3 inline-block underline">← Student app</Link>
+          <div className="mt-4"><AdminSignOut /></div>
         </div>
       </aside>
       <div className="min-w-0">
