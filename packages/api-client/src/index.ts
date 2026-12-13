@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   AnswerResult, AnswerSubmission, AppRole, DashboardData, QuestionDocument, QuestionStatus,
-  QuestionSummary, StudentQuestion, Topic, UsageStats, ClientPlatform,
+  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, Topic, UsageStats, ClientPlatform,
 } from "@satdl/types";
 
 /**
@@ -56,6 +56,10 @@ export interface QuestionHistory {
   reviews: { fromStatus: string; toStatus: string; comment: string | null; createdAt: string; reviewer: string | null }[];
 }
 
+function localTz(): string {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Chicago"; } catch { return "America/Chicago"; }
+}
+
 export function createApi(sb: SupabaseClient, client?: ClientPlatform) {
   return {
     // ---------- student ----------
@@ -75,6 +79,8 @@ export function createApi(sb: SupabaseClient, client?: ClientPlatform) {
       rpc<{ result: AnswerResult; attempts: { isCorrect: boolean; createdAt: string; response: string | null }[] } | null>(
         sb, "get_review", { p_question_id: questionId }),
     getDashboard: () => rpc<DashboardData>(sb, "get_dashboard"),
+    getGamification: (tz?: string) => rpc<Gamification>(sb, "get_gamification", { p_tz: tz ?? localTz() }),
+    getDailyChallenge: () => rpc<DailyChallenge | null>(sb, "get_daily_challenge", { p_tz: localTz() }),
     toggleBookmark: (questionId: string) => rpc<boolean>(sb, "toggle_bookmark", { p_question_id: questionId }),
     myRoles: () => rpc<AppRole[]>(sb, "get_my_roles"),
     updateProfile: (displayName: string) => rpc<void>(sb, "update_my_profile", { p_display_name: displayName }),

@@ -236,3 +236,35 @@ export interface UsageStats {
 }
 
 export type ClientPlatform = "web" | "ios" | "android";
+
+/** Output of the read-only get_gamification RPC. XP is derived, never stored. */
+export interface Gamification {
+  today: string;
+  xp: number;
+  xpBreakdown: { tries: number; correct: number; sessions: number; challenges: number; mastery: number };
+  streak: { current: number; best: number; activeToday: boolean };
+  activeDays: number;
+  todayAttempts: number;
+  todayCorrect: number;
+  completedTotal: number;
+  answeredTotal: number;
+  week: { day: string; attempts: number; correct: number }[];
+  topics: { slug: string; name: string; total: number; attempted: number; completed: number; mastered: boolean }[];
+  byDifficulty: Record<string, { total: number; completed: number }>;
+}
+
+export interface DailyChallenge {
+  day: string;
+  slug: string;
+  title: string;
+  difficulty: 1 | 2 | 3;
+  questionType: string;
+  topicName: string;
+  topicSlug: string;
+  skillName: string;
+  estMinutes: number;
+  bonusXp: number;
+  xpReward: number;
+  doneToday: boolean;
+  triedToday: boolean;
+}
