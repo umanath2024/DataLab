@@ -6,6 +6,7 @@ import { browserApi } from "@/lib/supabase/client";
 import { useAsync } from "@/lib/useAsync";
 import { Loading, ErrorState } from "@/components/ui/States";
 import { QuestionPlayer } from "@/components/question/QuestionPlayer";
+import { ProgressToastView, useProgressToast } from "@/components/gamify/useProgressToast";
 
 export default function QuestionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -14,6 +15,7 @@ export default function QuestionPage({ params }: { params: Promise<{ slug: strin
   const q = useAsync(() => api.getQuestion(slug), [slug]);
   const list = useAsync(() => api.listQuestions(null), []);
   const [bookmarked, setBookmarked] = useState<boolean | null>(null);
+  const progress = useProgressToast();
 
   if (q.loading) return <Loading label="Loading question…" />;
   if (q.error || !q.data) {
@@ -49,9 +51,10 @@ export default function QuestionPage({ params }: { params: Promise<{ slug: strin
             Last attempt: {question.lastAttempt.isCorrect ? "correct" : "incorrect"}
           </span>
         ) : null}
-        onSubmit={(a) => api.submitAnswer({ questionId: question.id, ...a })}
+        onSubmit={async (a) => { const r = await api.submitAnswer({ questionId: question.id, ...a }); void progress.settle(); return r; }}
         onNext={next ? () => router.push(`/q/${next.slug}`) : undefined}
       />
+      <ProgressToastView toast={progress.toast} onClose={progress.dismiss} />
     </div>
   );
 }

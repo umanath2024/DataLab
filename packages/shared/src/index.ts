@@ -71,3 +71,4 @@ export const UPLOAD_LIMITS = {
   maxBytes: 5 * 1024 * 1024,
   mimeTypes: ["image/png", "image/jpeg", "image/webp"],
 } as const;
+export * from "./gamification";

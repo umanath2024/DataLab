@@ -20,15 +20,16 @@
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@playwright/test": "^1.65.2",
+    "@satdl/content": "workspace:*",
+    "@satdl/question-engine": "workspace:*",
+    "@satdl/types": "workspace:*",
+    "@satdl/validation": "workspace:*",
     "@types/node": "^22.10.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8",
-    "@satdl/types": "workspace:*",
-    "@satdl/question-engine": "workspace:*",
-    "@satdl/validation": "workspace:*",
-    "@satdl/content": "workspace:*",
-    "@playwright/test": "^1.65.2"
+    "vitest": "^2.1.8"
   },
   "pnpm": {
     "overrides": {

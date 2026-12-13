@@ -11,7 +11,13 @@ function Learn() {
   const params = useSearchParams();
   const router = useRouter();
   const topic = params.get("topic");
-  const [difficulty, setDifficulty] = useState<number | null>(null);
+  const dParam = Number(params.get("difficulty"));
+  const difficulty: number | null = dParam >= 1 && dParam <= 3 ? dParam : null;
+  const setDifficulty = (d: number | null) => {
+    const sp = new URLSearchParams(params.toString());
+    if (d) sp.set("difficulty", String(d)); else sp.delete("difficulty");
+    router.replace(`/learn${sp.size ? `?${sp}` : ""}`, { scroll: false });
+  };
   const [status, setStatus] = useState<"all" | "new" | "wrong" | "bookmarked">("all");
   const topics = useAsync(() => browserApi().listTopics(), []);
   const qs = useAsync(() => browserApi().listQuestions(null), []);
@@ -24,20 +30,20 @@ function Learn() {
   if (topics.loading || qs.loading) return <Loading label="Loading questions…" />;
   if (topics.error || qs.error) return <ErrorState message={topics.error ?? qs.error!} onRetry={() => { topics.reload(); qs.reload(); }} />;
   const counts = (slug: string) => {
-    const all = qs.data!.filter((q) => q.topicSlug === slug);
+    const all = qs.data!.filter((q) => q.topicSlug === slug && (!difficulty || q.difficulty === difficulty));
     return { total: all.length, done: all.filter((q) => q.attempted).length };
   };
   const current = topics.data!.find((t) => t.slug === topic);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside aria-label="Topics">
         <h1 className="mb-3 text-2xl font-extrabold">Learn</h1>
         <nav className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
-          <TopicLink active={!topic} onClick={() => router.push("/learn")} label="All topics" meta={`${qs.data!.length}`} />
+          <TopicLink active={!topic} onClick={() => router.push(difficulty ? `/learn?difficulty=${difficulty}` : "/learn")} label="All topics" meta={`${qs.data!.length}`} />
           {topics.data!.map((t) => {
             const c = counts(t.slug);
-            return <TopicLink key={t.slug} active={topic === t.slug} onClick={() => router.push(`/learn?topic=${t.slug}`)} label={t.name} meta={`${c.done}/${c.total}`} />;
+            return <TopicLink key={t.slug} active={topic === t.slug} onClick={() => router.push(`/learn?topic=${t.slug}${difficulty ? `&difficulty=${difficulty}` : ""}`)} label={t.name} meta={`${c.done}/${c.total}`} />;
           })}
         </nav>
       </aside>
@@ -46,12 +52,24 @@ function Learn() {
         <div className="mb-4">
           <h2 id="list-h" className="text-xl font-bold">{current?.name ?? "All questions"}</h2>
           {current ? <p className="text-sm text-muted">{current.description}</p> : null}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link href={`/adaptive${topic ? `?topic=${topic}` : ""}`} className="btn-primary">Adaptive practice · gets harder as you improve</Link>
+            {list.some((q) => !q.locked && !q.attempted) ? <Link href={`/q/${list.find((q) => !q.locked && !q.attempted)!.slug}`} className="btn-ghost">Start next unseen</Link> : null}
+          </div>
         </div>
         <div className="mb-4 flex flex-wrap gap-2">
-          <select className="input max-w-40 min-h-9" aria-label="Difficulty" value={difficulty ?? ""} onChange={(e) => setDifficulty(e.target.value ? Number(e.target.value) : null)}>
-            <option value="">Any difficulty</option>
-            {[1, 2, 3].map((d) => <option key={d} value={d}>{DIFFICULTY_LABELS[d as 1]}</option>)}
-          </select>
+          <div role="tablist" aria-label="Difficulty" className="flex w-full gap-1 rounded-2xl bg-surface-alt p-1 sm:w-auto">
+            {([null, 1, 2, 3] as const).map((d) => {
+              const n = (qs.data ?? []).filter((q) => (!topic || q.topicSlug === topic) && (!d || q.difficulty === d)).length;
+              const on = difficulty === d;
+              return (
+                <button key={d ?? "all"} role="tab" aria-selected={on} onClick={() => setDifficulty(d)}
+                  className={`min-h-11 flex-1 rounded-xl px-4 text-sm font-bold transition sm:flex-none ${on ? "bg-primary text-on-primary shadow-card" : "text-muted hover:text-ink"}`}>
+                  {d ? DIFFICULTY_LABELS[d] : "All levels"} <span className="tabular opacity-80">({n})</span>
+                </button>
+              );
+            })}
+          </div>
           {(["all", "new", "wrong", "bookmarked"] as const).map((s) => (
             <button key={s} className={`chip min-h-9 ${status === s ? "border-primary text-primary" : ""}`} aria-pressed={status === s} onClick={() => setStatus(s)}>
               {{ all: "All", new: "Not attempted", wrong: "Missed last time", bookmarked: "Bookmarked" }[s]}
@@ -71,7 +89,7 @@ function Learn() {
                   <div className="mt-auto flex flex-wrap gap-1.5">
                     <span className="chip">{q.topicName}</span>
                     <span className="chip">{QUESTION_TYPE_LABELS[q.questionType]}</span>
-                    <span className="chip">{DIFFICULTY_LABELS[q.difficulty]}</span>
+                    <span className={`chip font-semibold ${q.difficulty === 1 ? "border-lime bg-lime-tint text-lime-ink" : q.difficulty === 2 ? "border-yellow bg-yellow-tint text-yellow-ink" : "border-pink bg-pink-tint text-pink-ink"}`}>{DIFFICULTY_LABELS[q.difficulty]}</span>
                     {q.bookmarked ? <span className="chip text-hl-border">★</span> : null}
                   </div>
                 </Link>

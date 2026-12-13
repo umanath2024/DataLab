@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { LEGACY_SLUGS, SEED_QUESTIONS, verifySeed } from "@satdl/content";
+import { GENERATED_QUESTIONS, LEGACY_SLUGS, SEED_QUESTIONS, verifySeed } from "@satdl/content";
 import { useAuth } from "@/components/AuthProvider";
 import { browserApi } from "@/lib/supabase/client";
 
@@ -20,6 +20,7 @@ export default function LaunchContentPage() {
   const [log, setLog] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const problems = verifySeed(SEED_QUESTIONS);
+  const bankProblems = verifySeed(GENERATED_QUESTIONS);
   const say = (line: string) => setLog((l) => [...l, line]);
 
   if (!isAdmin) return <p className="card p-6 text-sm">Only administrators can manage launch content.</p>;
@@ -31,12 +32,12 @@ export default function LaunchContentPage() {
     await api.adminTransition(id, "published", note);
   }
 
-  async function load(doPublish: boolean) {
+  async function load(doPublish: boolean, list: typeof SEED_QUESTIONS = SEED_QUESTIONS) {
     setBusy(true); setLog([]);
     const api = browserApi();
     const existing = new Set((await api.adminListQuestions(null, null)).map((q) => q.slug));
     let created = 0, skipped = 0, failed = 0;
-    for (const { doc } of SEED_QUESTIONS) {
+    for (const { doc } of list) {
       if (existing.has(doc.slug)) { skipped++; continue; }
       try {
         const r = await api.adminSaveQuestion(doc);
@@ -104,6 +105,12 @@ export default function LaunchContentPage() {
           <button className="btn-ghost" disabled={busy || problems.length > 0} onClick={() => load(true)}>Load and publish</button>
           <button className="btn-ghost" disabled={busy || problems.length > 0} onClick={() => load(false)}>Load as drafts only</button>
         </div>
+      </section>
+      <section className="card space-y-2 p-4">
+        <h2 className="font-bold">Practice question bank ({GENERATED_QUESTIONS.length} more)</h2>
+        <p className="text-sm text-muted">Easy, medium and hard questions across all nine topics for Learn and adaptive practice. Template-generated, and each answer is re-derived from its own data before saving. Skim a few in the Questions list afterwards. Creates only the ones that don&apos;t exist yet, so it is safe to re-run. Takes about {Math.ceil(GENERATED_QUESTIONS.length * 2.4 / 60)} minutes; keep this tab open.</p>
+        <div className={`rounded-lg px-3 py-2 text-sm ${bankProblems.length ? "bg-bad-bg text-bad" : "bg-ok-bg text-ok"}`}>{bankProblems.length ? `Verification failed: ${bankProblems.join("; ")}` : `✓ All ${GENERATED_QUESTIONS.length} answers verified against their data.`}</div>
+        <button className="btn-primary" disabled={busy || bankProblems.length > 0} onClick={() => load(true, GENERATED_QUESTIONS)}>Load and publish the bank</button>
       </section>
       {busy ? <p className="text-sm text-muted" role="status">Working… about 3 seconds per question (stays within the save rate limit). Keep this tab open.</p> : null}
       {log.length ? <pre className="card max-h-96 overflow-auto p-4 text-xs leading-5">{log.join("\n")}</pre> : null}
