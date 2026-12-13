@@ -392,3 +392,23 @@ export interface ProfileSections {
   privacy: { guardianEmail: string | null; guardianInvolvement: string; guardianConsentConfirmed: boolean; analyticsOptIn: boolean; marketingOptIn: boolean } | null;
   deletionRequested: boolean;
 }
+
+export interface AlgorithmAdmin {
+  active: { version: string; description: string; config: Record<string, unknown>; createdAt: string };
+  versions: { version: string; active: boolean; createdAt: string }[];
+  categoryWeights: { category: string; skill: string; weight: number }[];
+}
+
+/** Aggregate analytics. Any breakdown below the minimum cell has its numbers set to null and `suppressed: true`. */
+export interface Analytics {
+  windowDays: number;
+  minCell: number;
+  activeStudents: number;
+  attempts: number;
+  accuracy: number | null;
+  byDifficulty: { difficulty: number; attempts: number; accuracy: number | null; suppressed: boolean }[];
+  categories: { category: string; students: number; needsPractice: number | null; suppressed: boolean }[];
+  flaggedQuestions: { slug: string; title: string; difficulty: number; attempts: number; correctRate: number; flag: "very_hard" | "very_easy" }[];
+  recommendations: { shown: number | null; answeredWithin24h: number | null; correctWithin24h: number | null; suppressed: boolean };
+  diagnostics: { started: number | null; completed: number | null };
+}

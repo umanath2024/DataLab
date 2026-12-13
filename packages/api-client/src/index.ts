@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   AnswerResult, AnswerSubmission, AppRole, DashboardData, QuestionDocument, QuestionStatus,
-  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, SkillProfile, DiagnosticState, DiagnosticNext, DiagnosticListItem, DiagnosticReport, LearningPlan, Recommendation, ProfileSections, Topic, UsageStats, ClientPlatform,
+  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, SkillProfile, DiagnosticState, DiagnosticNext, DiagnosticListItem, DiagnosticReport, LearningPlan, Recommendation, ProfileSections, AlgorithmAdmin, Analytics, Topic, UsageStats, ClientPlatform,
 } from "@satdl/types";
 
 /**
@@ -100,6 +100,13 @@ export function createApi(sb: SupabaseClient, client?: ClientPlatform) {
       rpc<ProfileSections>(sb, "save_profile_section", { p_section: section, p_data: data }),
     exportLearningData: () => rpc<Record<string, unknown>>(sb, "export_my_learning_data"),
     requestAccountDeletion: () => rpc<{ requested: boolean; status: string }>(sb, "request_account_deletion"),
+    // Staff controls and aggregate analytics (phase 5)
+    adminGetAlgorithmConfig: () => rpc<AlgorithmAdmin>(sb, "admin_get_algorithm_config"),
+    adminPublishAlgorithmVersion: (version: string, description: string, config: Record<string, unknown>, reason: string) =>
+      rpc<AlgorithmAdmin>(sb, "admin_publish_algorithm_version", { p_version: version, p_description: description, p_config: config, p_reason: reason }),
+    adminSetCategoryWeight: (category: string, skill: string, weight: number, reason: string) =>
+      rpc<AlgorithmAdmin>(sb, "admin_set_category_weight", { p_category: category, p_skill: skill, p_weight: weight, p_reason: reason }),
+    adminAnalytics: (days: number) => rpc<Analytics>(sb, "admin_analytics", { p_days: days }),
     getDailyChallenge: () => rpc<DailyChallenge | null>(sb, "get_daily_challenge", { p_tz: localTz() }),
     toggleBookmark: (questionId: string) => rpc<boolean>(sb, "toggle_bookmark", { p_question_id: questionId }),
     myRoles: () => rpc<AppRole[]>(sb, "get_my_roles"),
