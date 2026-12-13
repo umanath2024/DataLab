@@ -62,6 +62,8 @@ describe("staff controls and analytics", () => {
     const cfg = { ...GOOD_CONFIG, repeat_weight: 0.2 };
     const c = await call(`public.admin_publish_algorithm_version('wacc-2', 'Lower repeat weight', '${JSON.stringify(cfg)}'::jsonb, 'Repeats were inflating estimates in pilot data')`);
     expect(c.active.version).toBe("wacc-2");
+    // the skills-check settings carry over, so the diagnostic keeps working after a publish
+    expect(c.active.config.diagnostic.min_questions).toBe(15);
     const versions = await q(`select version, active from public.algorithm_versions order by version`);
     expect(versions.find((v: any) => v.version === "wacc-1")).toEqual({ version: "wacc-1", active: false });
     const audit = await q(`select action, details from public.audit_logs where action='algorithm.publish'`);

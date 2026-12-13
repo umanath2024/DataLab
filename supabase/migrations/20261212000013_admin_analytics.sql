@@ -40,6 +40,11 @@ begin
   if not (cfg->'diff_weights' ? '1' and cfg->'diff_weights' ? '2' and cfg->'diff_weights' ? '3') then raise exception 'diff_weights needs 1, 2 and 3'; end if;
 
   select version into prev from public.algorithm_versions where active;
+  -- keep the skills-check settings (question limits etc.) unless the new config sets its own
+  if not (cfg ? 'diagnostic') then
+    cfg := cfg || jsonb_build_object('diagnostic',
+             coalesce((select config->'diagnostic' from public.algorithm_versions where active), '{}'::jsonb));
+  end if;
   update public.algorithm_versions set active = false where active;
   insert into public.algorithm_versions (version, description, config, active)
   values (p_version, coalesce(nullif(trim(p_description), ''), p_version), cfg, true);
