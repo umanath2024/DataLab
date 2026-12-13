@@ -48,6 +48,23 @@ function Adaptive() {
 
   const update = useCallback((s: AdaptiveSession | null) => { setSession(s); save(s); }, []);
 
+  const startPlacement = useCallback(() => {
+    const sc = pool.filter((p) => !p.locked);
+    const timed = loadOpts().timed;
+    saveOpts({ timed, diagnostic: true }); setOpts({ timed, diagnostic: true });
+    const s = startSession({ pool: sc, length: 6, topic: null, startLevel: 2 }); const nq = nextQuestion(s, pool); update(nq ? { ...s, current: nq.id } : s);
+  }, [pool, update]);
+
+  // Arriving from the dashboard's "Start here" card (/adaptive?placement=1) starts the check
+  // straight away, unless a practice session is already in progress (then the start screen offers both).
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autoStarted.current || params.get("placement") !== "1" || !pool.length) return;
+    autoStarted.current = true;
+    try { window.history.replaceState(null, "", "/adaptive"); } catch { /* ignore */ }
+    if (!load()) startPlacement();
+  }, [params, pool.length, startPlacement]);
+
   if (qs.loading || topics.loading) return <Loading label="Preparing adaptive practice…" />;
   if (qs.error || topics.error) return <ErrorState message={qs.error ?? topics.error!} onRetry={() => { qs.reload(); topics.reload(); }} />;
 
@@ -103,11 +120,7 @@ function Adaptive() {
             <h2 className="font-bold">Placement check</h2>
             <p className="text-sm text-muted">{diag ? `Your last check placed you at ${levelName(diag.level)} (${new Date(diag.at).toLocaleDateString()}). Retake it any time.` : "6 mixed questions that set your starting level, so practice begins at the right difficulty."}</p>
           </div>
-          <button className="btn-ghost" onClick={() => {
-            const sc = pool.filter((p) => !p.locked);
-            saveOpts({ timed: opts.timed, diagnostic: true }); setOpts({ ...opts, diagnostic: true });
-            const s = startSession({ pool: sc, length: 6, topic: null, startLevel: 2 }); const nq = nextQuestion(s, pool); update(nq ? { ...s, current: nq.id } : s);
-          }}>{diag ? "Retake" : "Take the check"}</button>
+          <button className="btn-ghost" onClick={startPlacement}>{diag ? "Retake" : "Take the check"}</button>
         </section>
         <Link href="/learn" className="text-sm text-primary underline">Prefer to choose a difficulty yourself? Browse Easy, Medium and Hard →</Link>
       </div>

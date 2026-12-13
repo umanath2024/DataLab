@@ -3,6 +3,7 @@ import Link from "next/link";
 import { browserApi } from "@/lib/supabase/client";
 import { useAsync } from "@/lib/useAsync";
 import { Loading, ErrorState } from "@/components/ui/States";
+import { PlacementStartCard, PlacementStatus } from "@/components/gamify/PlacementCard";
 import { LearningPathCard, RecommendedCard, StrengthsCard } from "@/components/gamify/PlanParts";
 import { BadgeShelf, ContinueLearning, DailyChallengeCard, ProgressCards, ReviewQueueCard, WeeklyGoal, SkillGrid, Welcome, WeekActivity } from "@/components/gamify/DashboardParts";
 
@@ -27,7 +28,9 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <PlacementStartCard />
       <Welcome name={d.displayName} g={g} />
+      <PlacementStatus />
       {g ? <ProgressCards g={g} total={d.totalPublished} accuracy={d.accuracy} attempts={d.attempts} /> : <LegacyStats d={d} />}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <ContinueLearning rec={d.recommended} last={last} />
