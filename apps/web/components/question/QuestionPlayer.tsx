@@ -23,9 +23,11 @@ interface Props {
   initialResult?: AnswerResult | null;
   headerExtra?: React.ReactNode;
   onNext?: () => void;
+  /** Label for the continue button (default "Next question →"). */
+  nextLabel?: string;
 }
 
-export function QuestionPlayer({ question, onSubmit, forceMobile, initialResult = null, headerExtra, onNext }: Props) {
+export function QuestionPlayer({ question, onSubmit, forceMobile, initialResult = null, headerExtra, onNext, nextLabel }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [numeric, setNumeric] = useState("");
   const [numericError, setNumericError] = useState<string | null>(null);
@@ -131,11 +133,11 @@ export function QuestionPlayer({ question, onSubmit, forceMobile, initialResult 
                   const isWrongPick = result && isSel && !result.isCorrect;
                   return (
                     <label key={o.label}
-                      className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 text-[15px] transition
-                        ${isCorrect ? "border-ok bg-ok-bg" : isWrongPick ? "border-bad bg-bad-bg" : isSel ? "border-primary bg-surface-alt" : "border-line hover:border-primary"}`}>
+                      className={`group flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border-2 px-3.5 py-3 text-[15px] transition has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary
+                        ${isCorrect ? "anim-pop border-ok bg-ok-bg" : isWrongPick ? "anim-shake border-bad bg-bad-bg" : isSel ? "border-hl-border bg-hl" : result ? "border-line opacity-70" : "border-line bg-surface hover:-translate-y-px hover:border-primary hover:shadow-card"}`}>
                       <input type="radio" name="answer" value={o.label} checked={isSel} onChange={() => setSelected(o.label)} className="sr-only" aria-label={`${o.label}. ${o.body}`} />
-                      <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border text-sm font-bold ${isSel ? "border-primary bg-primary text-on-primary" : "border-line"}`}>{o.label}</span>
-                      <span className="pt-0.5"><MathText text={o.body} /></span>
+                      <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 text-sm font-bold ${isCorrect ? "border-ok bg-ok text-surface" : isWrongPick ? "border-bad bg-bad text-surface" : isSel ? "border-hl-border bg-hl-border text-surface" : "border-line text-muted"}`}>{isCorrect ? "✓" : isWrongPick ? "✗" : o.label}</span>
+                      <span className="pt-0.5"><MathText text={o.body} />{isCorrect ? <span className="ml-2 text-xs font-bold text-ok">Correct answer</span> : isWrongPick ? <span className="ml-2 text-xs font-bold text-bad">Your answer</span> : isSel ? <span className="sr-only"> (selected)</span> : null}</span>
                     </label>
                   );
                 })}
@@ -164,7 +166,7 @@ export function QuestionPlayer({ question, onSubmit, forceMobile, initialResult 
               ) : (
                 <>
                   <button type="button" className="btn-ghost" onClick={tryAgain}>Try again</button>
-                  {onNext ? <button type="button" className="btn-primary" onClick={onNext}>Next question →</button> : null}
+                  {onNext ? <button type="button" className="btn-primary" onClick={onNext}>{nextLabel ?? "Next question →"}</button> : null}
                 </>
               )}
             </div>

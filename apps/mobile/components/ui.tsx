@@ -62,8 +62,8 @@ export function LogoMark({ size = 36 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox={logoMark.viewBox}>
       <Rect width={32} height={32} rx={8} fill="#0F1B3D" />
-      <Path d={logoMark.flask} fill="none" stroke="#2DD4BF" strokeWidth={1.8} strokeLinejoin="round" />
-      {logoMark.bars.map((b, i) => <Rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={0.8} fill={i === 1 ? "#F59E0B" : "#2DD4BF"} />)}
+      <Path d={logoMark.flask} fill="none" stroke="#22D3EE" strokeWidth={1.8} strokeLinejoin="round" />
+      {logoMark.bars.map((b, i) => <Rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={0.8} fill={i === 1 ? "#FBBF24" : "#22D3EE"} />)}
     </Svg>
   );
 }

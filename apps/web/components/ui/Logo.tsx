@@ -5,9 +5,9 @@ export function LogoMark({ size = 32, className = "" }: { size?: number; classNa
   return (
     <svg width={size} height={size} viewBox={logoMark.viewBox} className={className} aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#0F1B3D" />
-      <path d={logoMark.flask} fill="none" stroke="#2DD4BF" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d={logoMark.flask} fill="none" stroke="#22D3EE" strokeWidth="1.8" strokeLinejoin="round" />
       {logoMark.bars.map((b, i) => (
-        <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx="0.8" fill={i === 1 ? "#F59E0B" : "#2DD4BF"} />
+        <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx="0.8" fill={i === 1 ? "#FBBF24" : "#22D3EE"} />
       ))}
     </svg>
   );

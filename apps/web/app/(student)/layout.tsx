@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthProvider";
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: "M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z" },
   { href: "/learn", label: "Learn", icon: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" },
+  { href: "/adaptive", label: "Adaptive", icon: "M3 17l6-6 4 4 8-8M15 7h6v6" },
   { href: "/review", label: "Review", icon: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" },
   { href: "/settings", label: "Account", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0" },
 ];
@@ -37,7 +38,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
       </header>
       <main id="main" className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>
       {/* phone tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-surface md:hidden" aria-label="Main">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface md:hidden" aria-label="Main">
         {NAV.map((n) => {
           const on = path.startsWith(n.href);
           return (

@@ -2,65 +2,91 @@
  * SAT DataLab design tokens — shared by web (Tailwind config + CSS vars) and
  * mobile (StyleSheet). Palette chosen for WCAG AA contrast on both themes.
  *
- * Identity: deep "ink" navy + a lab-teal accent, with a warm amber used only
- * for highlights/evidence. The logo is a 3-bar chart inside a rounded flask.
+ * Identity: neutral surfaces, an indigo primary, and six vivid accents used
+ * with intent (progress, mastery, rewards). The logo is a 3-bar chart inside a rounded flask.
  */
 
 export const brand = {
   name: "SAT DataLab",
-  ink: "#0F1B3D",
-  teal: "#0E9384",
-  tealBright: "#2DD4BF",
-  amber: "#F59E0B",
+  ink: "#111827",
+  indigo: "#5145E5",
+  cyan: "#22D3EE",
+  yellow: "#FBBF24",
 } as const;
+
+/**
+ * Accent hues (the Gen-Z palette). Each is a FILL colour — use it for rings,
+ * icon tiles and bars, with `ink` text on top when the fill is light.
+ * `*Ink` variants are the same hue darkened/lightened until they reach
+ * WCAG AA (4.5:1) as TEXT on the surface of their theme.
+ */
+export const accents = {
+  light: {
+    indigo: { fill: "#5145E5", ink: "#4338CA", tint: "#EEF0FF" },
+    violet: { fill: "#8B5CF6", ink: "#6D28D9", tint: "#F3EEFF" },
+    cyan: { fill: "#06B6D4", ink: "#0E7490", tint: "#E3F8FC" },
+    pink: { fill: "#F472B6", ink: "#BE185D", tint: "#FDEBF4" },
+    lime: { fill: "#84CC16", ink: "#4D7C0F", tint: "#F0F9DC" },
+    yellow: { fill: "#FBBF24", ink: "#92400E", tint: "#FEF4D3" },
+  },
+  dark: {
+    indigo: { fill: "#818CF8", ink: "#A5B4FC", tint: "#1E2250" },
+    violet: { fill: "#A78BFA", ink: "#C4B5FD", tint: "#2A1F52" },
+    cyan: { fill: "#22D3EE", ink: "#67E8F9", tint: "#0B3441" },
+    pink: { fill: "#F472B6", ink: "#F9A8D4", tint: "#46183A" },
+    lime: { fill: "#A3E635", ink: "#BEF264", tint: "#273610" },
+    yellow: { fill: "#FBBF24", ink: "#FDE68A", tint: "#42310A" },
+  },
+} as const;
+export type AccentName = keyof (typeof accents)["light"];
 
 export const palette = {
   light: {
-    bg: "#F7F8FB",
+    bg: "#F8FAFC",
     surface: "#FFFFFF",
-    surfaceAlt: "#EEF1F6",
-    border: "#D9DEE7",
-    text: "#0F1B3D",
-    textMuted: "#4A5878",
-    primary: "#0E7C70",
+    surfaceAlt: "#EEF2F7",
+    border: "#D3DAE5",
+    text: "#111827",
+    textMuted: "#55637A",
+    primary: "#5145E5",
     primaryText: "#FFFFFF",
-    highlight: "#FEF3C7",
-    highlightBorder: "#D97706",
-    success: "#047857",
-    successBg: "#D1FAE5",
-    danger: "#B42318",
-    dangerBg: "#FEE4E2",
-    simulated: "#7C3AED",
-    simulatedBg: "#EDE9FE",
+    highlight: "#FDEBF4",
+    highlightBorder: "#DB2777",
+    success: "#15803D",
+    successBg: "#DCFCE7",
+    danger: "#BE3A34",
+    dangerBg: "#FDECEA",
+    simulated: "#6D28D9",
+    simulatedBg: "#F3EEFF",
   },
   dark: {
-    bg: "#0B1222",
-    surface: "#121B30",
-    surfaceAlt: "#1A2540",
-    border: "#2A3756",
-    text: "#E8ECF5",
-    textMuted: "#A3AECA",
-    primary: "#2DD4BF",
-    primaryText: "#062A26",
-    highlight: "#3B2F0B",
-    highlightBorder: "#F59E0B",
-    success: "#34D399",
-    successBg: "#063A2A",
-    danger: "#F97066",
-    dangerBg: "#3D1110",
-    simulated: "#A78BFA",
-    simulatedBg: "#2A1E4D",
+    bg: "#0F172A",
+    surface: "#172136",
+    surfaceAlt: "#1F2B45",
+    border: "#33415F",
+    text: "#F1F5F9",
+    textMuted: "#A8B3C9",
+    primary: "#818CF8",
+    primaryText: "#0F172A",
+    highlight: "#46183A",
+    highlightBorder: "#F472B6",
+    success: "#4ADE80",
+    successBg: "#10361F",
+    danger: "#FB8B83",
+    dangerBg: "#3A1716",
+    simulated: "#C4B5FD",
+    simulatedBg: "#2A1F52",
   },
 } as const;
 
 /**
- * Categorical series colors (colorblind-safe ordering, Okabe–Ito-derived),
- * distinguishable for deuteranopia/protanopia. Charts also vary marker shape
- * and dash so color is never the only channel.
+ * Categorical chart series. Every colour reaches >= 3:1 against its theme's
+ * surface (WCAG 1.4.11 non-text contrast). Charts also vary marker shape and
+ * dash so colour is never the only channel.
  */
 export const seriesColors = {
-  light: ["#0E7C70", "#C2410C", "#6D28D9", "#0369A1", "#A16207", "#BE185D"],
-  dark: ["#2DD4BF", "#FB923C", "#A78BFA", "#38BDF8", "#FACC15", "#F472B6"],
+  light: ["#5145E5", "#DB2777", "#0891B2", "#D97706", "#8B5CF6", "#65A30D"],
+  dark: ["#818CF8", "#F472B6", "#22D3EE", "#FBBF24", "#A78BFA", "#A3E635"],
 } as const;
 
 export const seriesDash = ["", "6 4", "2 3", "8 3 2 3", "1 2", "10 4"] as const;
