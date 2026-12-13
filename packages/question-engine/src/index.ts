@@ -4,3 +4,4 @@ export * from "./grading";
 export * from "./chart";
 export * from "./ocr-parse";
 export * from "./adaptive";
+export * from "./skills";

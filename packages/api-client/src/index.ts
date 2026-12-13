@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   AnswerResult, AnswerSubmission, AppRole, DashboardData, QuestionDocument, QuestionStatus,
-  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, Topic, UsageStats, ClientPlatform,
+  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, SkillProfile, DiagnosticState, DiagnosticNext, DiagnosticListItem, DiagnosticReport, LearningPlan, Recommendation, ProfileSections, AlgorithmAdmin, Analytics, Topic, UsageStats, ClientPlatform,
 } from "@satdl/types";
 
 /**
@@ -80,7 +80,33 @@ export function createApi(sb: SupabaseClient, client?: ClientPlatform) {
         sb, "get_review", { p_question_id: questionId }),
     getDashboard: () => rpc<DashboardData>(sb, "get_dashboard"),
     getGamification: (tz?: string) => rpc<Gamification>(sb, "get_gamification", { p_tz: tz ?? localTz() }),
+    getSkillProfile: () => rpc<SkillProfile>(sb, "get_skill_profile"),
     getReviewQueue: () => rpc<ReviewQueue>(sb, "get_review_queue"),
+    // Diagnostic "Discover your data skills" (phase 2)
+    listDiagnostics: () => rpc<DiagnosticListItem[]>(sb, "list_diagnostics"),
+    startDiagnostic: () => rpc<DiagnosticState>(sb, "start_diagnostic"),
+    restartDiagnostic: () => rpc<DiagnosticState>(sb, "restart_diagnostic"),
+    nextDiagnosticQuestion: (id: string) => rpc<DiagnosticNext | null>(sb, "next_diagnostic_question", { p_id: id }),
+    recordDiagnosticResponse: (id: string, questionId: string, attemptId: string) =>
+      rpc<DiagnosticState>(sb, "record_diagnostic_response", { p_id: id, p_question_id: questionId, p_attempt_id: attemptId }),
+    getDiagnosticReport: (id: string) => rpc<DiagnosticReport>(sb, "get_diagnostic_report", { p_id: id }),
+    // Learning path and recommendations (phase 3)
+    getLearningPlan: () => rpc<LearningPlan>(sb, "get_learning_plan"),
+    getRecommendations: () => rpc<Recommendation[]>(sb, "get_recommendations"),
+    dismissRecommendation: (id: string) => rpc<boolean>(sb, "dismiss_recommendation", { p_id: id }),
+    // Student profile (phase 4)
+    getProfileSections: () => rpc<ProfileSections>(sb, "get_profile_sections"),
+    saveProfileSection: (section: string, data: Record<string, unknown>) =>
+      rpc<ProfileSections>(sb, "save_profile_section", { p_section: section, p_data: data }),
+    exportLearningData: () => rpc<Record<string, unknown>>(sb, "export_my_learning_data"),
+    requestAccountDeletion: () => rpc<{ requested: boolean; status: string }>(sb, "request_account_deletion"),
+    // Staff controls and aggregate analytics (phase 5)
+    adminGetAlgorithmConfig: () => rpc<AlgorithmAdmin>(sb, "admin_get_algorithm_config"),
+    adminPublishAlgorithmVersion: (version: string, description: string, config: Record<string, unknown>, reason: string) =>
+      rpc<AlgorithmAdmin>(sb, "admin_publish_algorithm_version", { p_version: version, p_description: description, p_config: config, p_reason: reason }),
+    adminSetCategoryWeight: (category: string, skill: string, weight: number, reason: string) =>
+      rpc<AlgorithmAdmin>(sb, "admin_set_category_weight", { p_category: category, p_skill: skill, p_weight: weight, p_reason: reason }),
+    adminAnalytics: (days: number) => rpc<Analytics>(sb, "admin_analytics", { p_days: days }),
     getDailyChallenge: () => rpc<DailyChallenge | null>(sb, "get_daily_challenge", { p_tz: localTz() }),
     toggleBookmark: (questionId: string) => rpc<boolean>(sb, "toggle_bookmark", { p_question_id: questionId }),
     myRoles: () => rpc<AppRole[]>(sb, "get_my_roles"),

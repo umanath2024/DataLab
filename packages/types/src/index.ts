@@ -275,3 +275,140 @@ export interface ReviewQueue {
   nextDueAt: string | null;
   items: { slug: string; title: string; difficulty: Difficulty; topicName: string; topicSlug: string; reason: "missed" | "refresh"; dueAt: string }[];
 }
+
+export type ProficiencyLabel = "not_started" | "preliminary" | "developing" | "established";
+
+export interface SkillProfile {
+  algorithmVersion: string;
+  categories: {
+    slug: string;
+    name: string;
+    sortOrder: number;
+    estimate: number;
+    confidence: number;
+    evidenceCount: number;
+    label: ProficiencyLabel;
+    skills: { slug: string; name: string; estimate: number; confidence: number; evidenceCount: number; label: ProficiencyLabel }[] | null;
+  }[];
+}
+
+export type DiagnosticStatus = "in_progress" | "completed" | "abandoned";
+
+export interface DiagnosticState {
+  id: string;
+  status: DiagnosticStatus;
+  answered: number;
+  minQuestions: number;
+  maxQuestions: number;
+  coverage: { slug: string; name: string; responses: number; target: number }[];
+  startedAt?: string;
+  completedAt?: string | null;
+}
+
+export interface DiagnosticNext {
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  questionType: string;
+  skillName: string;
+  categorySlug: string;
+  position: number;
+  maxQuestions: number;
+}
+
+export interface DiagnosticListItem {
+  id: string;
+  status: DiagnosticStatus;
+  startedAt: string;
+  completedAt: string | null;
+  answered: number;
+}
+
+export interface DiagnosticReport {
+  algorithmVersion: string;
+  generatedAt: string;
+  categories: {
+    slug: string;
+    name: string;
+    sortOrder: number;
+    estimate: number;
+    confidence: number;
+    label: ProficiencyLabel;
+    evidenceCount: number;
+    diagnosticResponses: number;
+    insufficientEvidence: boolean;
+    /** "Strong" | "Developing" | "Needs practice" once established, otherwise "Preliminary". */
+    status: "Strong" | "Developing" | "Needs practice" | "Preliminary";
+  }[];
+  overall: { estimate: number | null; label: ProficiencyLabel };
+  strongest: DiagnosticReport["categories"];
+  needsImprovement: DiagnosticReport["categories"];
+  suggestedSequence: string[];
+  insufficientEvidence: string[];
+}
+
+export interface PlanQuestion {
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  questionType: string;
+  topicName: string;
+  skillName: string;
+  categorySlug: string;
+  reason: "next_in_path" | "strengthen" | "challenge";
+}
+
+export interface LearningPlan {
+  algorithmVersion: string;
+  path: {
+    slug: string;
+    name: string;
+    sortOrder: number;
+    estimate: number;
+    label: ProficiencyLabel;
+    evidenceCount: number;
+    status: "Strong" | "Developing" | "Needs practice" | "Preliminary";
+    nextQuestions: PlanQuestion[];
+  }[];
+  strengths: LearningPlan["path"];
+  opportunities: LearningPlan["path"];
+  challenge: PlanQuestion[];
+}
+
+export interface Recommendation extends PlanQuestion {
+  id: string;
+  createdAt: string;
+}
+
+/** Profile sections as the server returns them. A null section means the student has not filled it in yet. */
+export interface ProfileSections {
+  personal: { avatarKey: string; ageRange: string | null; country: string | null; stateRegion: string | null; timeZone: string | null; language: string } | null;
+  academic: { gradeLevel: string | null; schoolYear: string | null; graduationYear: number | null; schoolName: string | null; mathCourse: string | null; englishCourse: string | null; academicLevel: string | null; priorSatExperience: string } | null;
+  goals: { goals: string[]; targetTestDate: string | null; targetScore: number | null } | null;
+  learning: { preferences: string[] } | null;
+  schedule: { weeklyMinutes: number; studyDays: string[]; preferredTime: string } | null;
+  accessibility: { fontSize: string; highContrast: boolean; reduceMotion: boolean; soundEffects: boolean; haptics: boolean; chartDescriptions: boolean; preferredVisualization: string } | null;
+  notifications: { practiceReminders: boolean; weeklySummary: boolean; newContent: boolean; channelEmail: boolean; channelPush: boolean } | null;
+  privacy: { guardianEmail: string | null; guardianInvolvement: string; guardianConsentConfirmed: boolean; analyticsOptIn: boolean; marketingOptIn: boolean } | null;
+  deletionRequested: boolean;
+}
+
+export interface AlgorithmAdmin {
+  active: { version: string; description: string; config: Record<string, unknown>; createdAt: string };
+  versions: { version: string; active: boolean; createdAt: string }[];
+  categoryWeights: { category: string; skill: string; weight: number }[];
+}
+
+/** Aggregate analytics. Any breakdown below the minimum cell has its numbers set to null and `suppressed: true`. */
+export interface Analytics {
+  windowDays: number;
+  minCell: number;
+  activeStudents: number;
+  attempts: number;
+  accuracy: number | null;
+  byDifficulty: { difficulty: number; attempts: number; accuracy: number | null; suppressed: boolean }[];
+  categories: { category: string; students: number; needsPractice: number | null; suppressed: boolean }[];
+  flaggedQuestions: { slug: string; title: string; difficulty: number; attempts: number; correctRate: number; flag: "very_hard" | "very_easy" }[];
+  recommendations: { shown: number | null; answeredWithin24h: number | null; correctWithin24h: number | null; suppressed: boolean };
+  diagnostics: { started: number | null; completed: number | null };
+}

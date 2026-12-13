@@ -3,15 +3,19 @@ import { useEffect, useState } from "react";
 import { profileSchema } from "@satdl/validation";
 import { useAuth } from "@/components/AuthProvider";
 import { browserApi, supabaseBrowser } from "@/lib/supabase/client";
+import type { ProfileSections } from "@satdl/types";
+import { ProfileForm } from "@/components/profile/ProfileSections";
 
 export default function SettingsPage() {
   const { user, roles, signOut } = useAuth();
   const [name, setName] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pw, setPw] = useState("");
+  const [sections, setSections] = useState<ProfileSections | null>(null);
 
   useEffect(() => {
     browserApi().getDashboard().then((d) => setName(d.displayName ?? "")).catch(() => {});
+    browserApi().getProfileSections().then(setSections).catch(() => setSections(null));
   }, []);
 
   async function saveName(e: React.FormEvent) {
@@ -47,6 +51,10 @@ export default function SettingsPage() {
           <button className="btn-primary">Save</button>
         </form>
       </section>
+      <section className="space-y-3" aria-labelledby="learning-profile-h">
+        <h2 id="learning-profile-h" className="text-lg font-bold">Learning profile</h2>
+        {sections ? <ProfileForm initial={sections} onSaved={setSections} /> : <p className="text-sm text-muted">Your learning profile could not be loaded right now.</p>}
+      </section>
       <section className="card space-y-3 p-5">
         <h2 className="font-bold">Change password</h2>
         <form onSubmit={changePassword} className="flex gap-2">
@@ -57,7 +65,7 @@ export default function SettingsPage() {
       </section>
       <section className="card space-y-2 p-5">
         <h2 className="font-bold">Privacy</h2>
-        <p className="text-sm text-muted">SAT DataLab stores only your email, display name, and your practice activity (answers, time spent, bookmarks). Your progress syncs across web, iPhone and Android when you sign in with the same account.</p>
+        <p className="text-sm text-muted">SAT DataLab stores your email, display name, your practice activity (answers, time spent, bookmarks), and any optional learning profile details you choose to fill in. You can download all of it or request deletion from the Privacy tab in your learning profile. Your progress syncs across web, iPhone and Android when you sign in with the same account.</p>
       </section>
       <button className="btn-ghost w-full" onClick={signOut}>Log out</button>
     </div>

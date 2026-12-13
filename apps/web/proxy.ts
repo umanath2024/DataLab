@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const STUDENT_PREFIXES = ["/dashboard", "/learn", "/adaptive", "/q/", "/review", "/settings"];
+const STUDENT_PREFIXES = ["/dashboard", "/learn", "/adaptive", "/diagnostic", "/q/", "/review", "/review-queue", "/settings"];
 const STAFF_PREFIX = "/admin";
 
 /**
