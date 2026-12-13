@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   AnswerResult, AnswerSubmission, AppRole, DashboardData, QuestionDocument, QuestionStatus,
-  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, Topic, UsageStats, ClientPlatform,
+  QuestionSummary, StudentQuestion, Gamification, DailyChallenge, ReviewQueue, SkillProfile, Topic, UsageStats, ClientPlatform,
 } from "@satdl/types";
 
 /**
@@ -80,6 +80,7 @@ export function createApi(sb: SupabaseClient, client?: ClientPlatform) {
         sb, "get_review", { p_question_id: questionId }),
     getDashboard: () => rpc<DashboardData>(sb, "get_dashboard"),
     getGamification: (tz?: string) => rpc<Gamification>(sb, "get_gamification", { p_tz: tz ?? localTz() }),
+    getSkillProfile: () => rpc<SkillProfile>(sb, "get_skill_profile"),
     getReviewQueue: () => rpc<ReviewQueue>(sb, "get_review_queue"),
     getDailyChallenge: () => rpc<DailyChallenge | null>(sb, "get_daily_challenge", { p_tz: localTz() }),
     toggleBookmark: (questionId: string) => rpc<boolean>(sb, "toggle_bookmark", { p_question_id: questionId }),

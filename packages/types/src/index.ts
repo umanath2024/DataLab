@@ -275,3 +275,19 @@ export interface ReviewQueue {
   nextDueAt: string | null;
   items: { slug: string; title: string; difficulty: Difficulty; topicName: string; topicSlug: string; reason: "missed" | "refresh"; dueAt: string }[];
 }
+
+export type ProficiencyLabel = "not_started" | "preliminary" | "developing" | "established";
+
+export interface SkillProfile {
+  algorithmVersion: string;
+  categories: {
+    slug: string;
+    name: string;
+    sortOrder: number;
+    estimate: number;
+    confidence: number;
+    evidenceCount: number;
+    label: ProficiencyLabel;
+    skills: { slug: string; name: string; estimate: number; confidence: number; evidenceCount: number; label: ProficiencyLabel }[] | null;
+  }[];
+}
