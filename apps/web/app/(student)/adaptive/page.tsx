@@ -75,8 +75,8 @@ function Adaptive() {
     const count = (d: number) => scoped.filter((p) => p.difficulty === d).length;
     return (
       <div className="mx-auto max-w-2xl space-y-5">
-        <PageBand accent="pink" compact titleId="adaptive-h" title="Questions that keep up with you"
-          lead="Answer correctly and the next question gets harder. Miss one and it eases off so you can rebuild. Your level moves with every answer." />
+        <PageBand accent="pink" titleId="adaptive-h" title="Adaptive practice"
+          lead="Get one right and the next gets harder. Miss one and it eases off." />
         {saved && saved.answers.length < saved.length ? (
           <div className="card flex flex-wrap items-center justify-between gap-3 border-indigo p-4">
             <p className="text-sm"><strong>Unfinished session</strong> · {saved.answers.length}/{saved.length} answered{saved.topic ? "" : ""}</p>

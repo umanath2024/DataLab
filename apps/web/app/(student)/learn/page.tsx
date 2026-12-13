@@ -45,14 +45,13 @@ function Learn() {
 
   const nextUnseen = list.find((q) => !q.locked && !q.attempted);
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageBand accent="cyan" title={current?.name ?? "Learn"} titleId="learn-h"
-        lead={current?.description ?? `${qs.data!.length} questions across nine evidence skills. Choose a topic and a level, or let adaptive practice choose for you.`}>
-        <div className="flex flex-wrap gap-2">
+        lead={current?.description ?? `${qs.data!.length} questions across nine skills. Pick a topic and level, or let adaptive practice choose.`}
+        aside={<>
           <Link href={`/adaptive${topic ? `?topic=${topic}` : ""}`} className="btn-band">Adaptive practice</Link>
-          {nextUnseen ? <Link href={`/q/${nextUnseen.slug}`} className="btn-band-ghost">Start the next new question</Link> : null}
-        </div>
-      </PageBand>
+          {nextUnseen ? <Link href={`/q/${nextUnseen.slug}`} className="btn-band-ghost">Next new question</Link> : null}
+        </>} />
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside aria-label="Topics">
         <nav className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
@@ -89,7 +88,7 @@ function Learn() {
             {list.slice(0, limit).map((q) => (
               <li key={q.id}>
                 <Link href={q.locked ? "#" : `/q/${q.slug}`} aria-disabled={q.locked}
-                  className={`card flex h-full flex-col gap-2 border-l-[5px] p-4 transition ${ACCENT[TOPIC_STYLE[q.topicSlug]?.accent ?? "indigo"].border} ${q.locked ? "opacity-60" : "hover:-translate-y-0.5 hover:shadow-md"}`}>
+                  className={`card flex h-full flex-col gap-1.5 border-l-[5px] px-4 py-3 transition ${ACCENT[TOPIC_STYLE[q.topicSlug]?.accent ?? "indigo"].border} ${q.locked ? "opacity-60" : "hover:-translate-y-0.5 hover:shadow-md"}`}>
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-semibold">{q.title}</span>
                     <StatusBadge attempted={q.attempted} correct={q.lastCorrect} locked={q.locked} />

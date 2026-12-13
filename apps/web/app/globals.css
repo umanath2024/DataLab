@@ -85,7 +85,7 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.012em; font-op
   background-size: 28px 28px;
   background-position: -1px -1px;
   color: var(--band-text);
-  border-radius: 1.75rem;
+  border-radius: 1.25rem;
 }
 .band :focus-visible { outline-color: #FFFFFF; }
 

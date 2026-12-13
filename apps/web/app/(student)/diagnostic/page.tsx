@@ -86,13 +86,13 @@ export default function DiagnosticPage() {
     return (
       <div className="mx-auto max-w-3xl space-y-4">
         <PageBand accent="violet" titleId="diag-h" title="Discover your data skills"
-          lead="A short check across the kinds of data reasoning SAT questions use: reading tables, graphs and scatterplots, working with percentages, and judging claims against evidence.">
+          lead="A short check across tables, graphs, scatterplots, percentages and evidence claims.">
           <ul className="grid gap-2 text-sm sm:grid-cols-2">
             {["About 15 to 25 questions, depending on how much evidence we need in each area.", "You can pause at any time. We save your place.", "Results are a preliminary snapshot. They become firmer as you practise.", "It is practice, not a score, and it does not predict your SAT result."].map((t) => (
               <li key={t} className="flex gap-2 rounded-xl bg-white/[0.08] px-3 py-2 ring-1 ring-white/10"><span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#C4B5FD]" />{t}</li>
             ))}
           </ul>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <button className="btn-band" disabled={busy} onClick={() => begin(false)}>{busy ? "Starting…" : "Start the check"}</button>
             <Link className="btn-band-ghost" href="/adaptive">Practise instead</Link>
           </div>

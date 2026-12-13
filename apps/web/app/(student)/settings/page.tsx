@@ -62,14 +62,11 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <PageBand accent="lime" compact titleId="acct-h" title={savedName || "Your account"} lead={user?.email ?? undefined}>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#A3E635] font-display text-lg font-extrabold text-[#221C63]" aria-hidden>{initials}</span>
-          {(roles.length ? roles : ["student"]).map((r) => (
-            <span key={r} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">{ROLE_NAME[r] ?? r}</span>
-          ))}
-        </div>
-      </PageBand>
+      <PageBand accent="lime" titleId="acct-h" title={savedName || "Your account"} lead={user?.email ?? undefined}
+        leading={<span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#A3E635] font-display text-base font-extrabold text-[#221C63]" aria-hidden>{initials}</span>}
+        aside={(roles.length ? roles : ["student"]).map((r) => (
+          <span key={r} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">{ROLE_NAME[r] ?? r}</span>
+        ))} />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
         <nav aria-label="Settings sections" className="flex gap-2 overflow-x-auto pb-1 lg:sticky lg:top-24 lg:flex-col lg:self-start lg:overflow-visible">
