@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signInSchema } from "@satdl/validation";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 
 function safeNext(n: string | null) {
   return n && n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard";
@@ -34,6 +35,7 @@ function LoginForm() {
         <h1 className="text-2xl font-bold">Welcome back</h1>
         <p className="text-sm text-muted">Log in to continue practicing.</p>
       </div>
+      <GoogleSignIn next={safeNext(params.get("next"))} onError={setError} />
       {params.get("reset") ? <p className="rounded-lg bg-ok-bg px-3 py-2 text-sm text-ok">Password updated. Log in with your new password.</p> : null}
       <div>
         <label className="label" htmlFor="email">Email</label>
