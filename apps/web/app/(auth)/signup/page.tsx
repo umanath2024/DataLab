@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { signUpSchema } from "@satdl/validation";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 
 export default function SignupPage() {
   const [form, setForm] = useState({ displayName: "", email: "", password: "" });
@@ -44,6 +45,7 @@ export default function SignupPage() {
         <h1 className="text-2xl font-bold">Create your account</h1>
         <p className="text-sm text-muted">We only ask for what we need: a name to greet you, an email and a password.</p>
       </div>
+      <GoogleSignIn onError={setError} />
       <div>
         <label className="label" htmlFor="name">First name or nickname</label>
         <input id="name" autoComplete="nickname" className="input" maxLength={60} value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} />
